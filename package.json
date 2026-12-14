@@ -1,0 +1,21 @@
+{
+  "name": "shopnest-AI",
+  "version": "1.0.0",
+  "description": "ShopNest - Full-Stack MERN + Generative AI E-Commerce Platform",
+  "main": "index.js",
+  "scripts": {
+    "start": "node backend/src/server.js",
+    "server": "nodemon backend/src/server.js",
+    "client": "npm run dev --prefix frontend",
+    "dev": " concurrently \"npm run server\" \"npm run client\"",
+    "seed": "node backend/src/seeder/seeder.js",
+    "build": "npm install && npm install --prefix frontend && npm run build --prefix frontend"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^10.0.6",
+    "nodemon": "^3.1.14"
+  }
+}

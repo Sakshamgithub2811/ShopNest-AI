@@ -1,0 +1,40 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: shopnest-backend
+    restart: always
+    env_file:
+      - ./backend/.env
+    environment:
+      - PORT=5001
+      - NODE_ENV=production
+    ports:
+      - "5001:5001"
+    networks:
+      - shopnest-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=/api
+        - VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
+        - VITE_RAZORPAY_KEY_ID=${VITE_RAZORPAY_KEY_ID}
+    container_name: shopnest-frontend
+    restart: always
+    ports:
+      - "3001:80"
+    depends_on:
+      - backend
+    networks:
+      - shopnest-network
+      - web-proxy
+
+networks:
+  shopnest-network:
+    driver: bridge
+  web-proxy:
+    external: true
