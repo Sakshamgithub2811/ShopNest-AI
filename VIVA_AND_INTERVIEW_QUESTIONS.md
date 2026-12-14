@@ -503,3 +503,31 @@ Yeh document aapke dwara pooche gaye saare code questions aur unke clear explana
     - Client-side checks ko browser developer tools ya Postman se bypass kiya ja sakta hai.
     - Isliye backend ke sensitive endpoints (`POST /api/products`, `PUT /api/orders/:id/status`, `POST /api/upload`) par Express middleware `protect` (JWT verification) aur `admin` (`if (req.user.role !== 'admin') return res.status(403)`) enforce kiya gaya hai.
     - Jab tak valid Admin JWT signature verify nahi hota, database me koi bhi write/update operation execute nahi ho sakta.
+
+---
+
+### 📌 Q40: Multi-Stage Docker Build (`frontend/Dockerfile`) kya hota hai aur Nginx ke andar Reverse Proxy (`/api/ -> shopnest-backend:5001`) kyun lagaya jata hai?
+* **Code Context**: `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml`
+* **Explanation**:
+  - **1. Multi-Stage Docker Build**:
+    - Stage 1 (`FROM node:22-alpine AS builder`) me `npm ci` aur `npm run build` chalkar React JSX files ko compiled HTML/CSS/JS (`dist/`) me convert kiya jata hai.
+    - Stage 2 (`FROM nginx:alpine`) me sirf compiled `dist/` aur `nginx.conf` copy hote hain; Node.js compiler aur `node_modules` final container me nahi jaate — jisse image size chhota aur fast rehta hai!
+  - **2. Internal Docker Reverse Proxy**:
+    - Frontend build me `VITE_API_URL=/api` set hota hai. Jab user browser se `/api/auth/login` call karta hai, toh `frontend/nginx.conf` use private Docker bridge (`shopnest-network`) ke andar `http://shopnest-backend:5001` par forward kar deta hai.
+    - **Security Advantage**: Backend port `5001` ko Oracle Cloud firewall me bahar se open karne ki zaroorat hi nahi padti!
+  - **3. SPA History Fallback (`try_files`)**:
+    - `try_files $uri $uri/ /index.html;` ensure karta hai ki agar user `/admin` ya `/orders` par browser refresh dabaye, toh Nginx `404` ke bajaye React ka `index.html` serve kare.
+
+---
+
+### 📌 Q41: GitHub Actions CI/CD Pipeline (`.github/workflows/deploy.yml`) kaise kaam karti hai aur `.env` secrets kaise safe rehte hain?
+* **Code Context**: `.github/workflows/deploy.yml`, `.gitignore`
+* **Explanation**:
+  - **1. Automated Trigger**:
+    - Jab developer laptop se `git push origin main` karta hai, toh GitHub Actions runner (`ubuntu-latest`) automatically trigger ho jata hai.
+  - **2. Encrypted Secrets Authentication**:
+    - Repository settings me `VPS_HOST`, `VPS_USER`, aur `VPS_SSH_KEY` encrypted secrets store hote hain. `appleboy/ssh-action` inke zariye Oracle VPS se password-less SSH connection banata hai.
+  - **3. Zero-Secret-Leak Policy**:
+    - `.gitignore` ensure karta hai ki `backend/.env` (MongoDB, Razorpay, Gemini, Cloudinary keys) aur SSH keys kabhi GitHub par push na hon — woh sirf VPS par securely stored rehti hain.
+  - **4. Rebuild & Disk Hygiene**:
+    - Server par `git pull origin main` ➔ `docker compose --env-file ./frontend/.env up -d --build` chalta hai, aur `docker image prune -f` purani dangling images clean kar deta hai taaki VPS disk full na ho.

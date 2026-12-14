@@ -85,19 +85,20 @@
 
 ---
 
-### ⏳ Day 8: Oracle Cloud VPS Hands-On Live Deployment (Step-by-Step Learning) & Final Viva Defense
-* [ ] **Oracle Cloud Network & Firewall Rules**:
-  - Oracle Cloud Dashboard: Ingress Rules open karna (Port 80 HTTP, Port 443 HTTPS, Port 22 SSH).
-  - Ubuntu `iptables` / `ufw` firewall configure karna.
-* [ ] **Linux Server Setup (Command-by-Command Learning)**:
-  - SSH connection (`ssh -i key.key ubuntu@<IP>`).
-  - Node.js LTS, Git, aur Nginx install karna (har Linux command ka purpose samajh kar).
-* [ ] **Backend Production Daemon (PM2)**:
-  - PM2 process manager setup karna taaki terminal band hone par bhi backend crash na ho aur auto-restart ho sake.
-* [ ] **Frontend Build & Nginx Reverse Proxy**:
-  - `npm run build` se production `dist` bundle banana.
-  - Nginx configuration: `/api` requests ko Node.js (port 5000) par bhejna aur `/` requests par React frontend serve karna.
-* [ ] **Free SSL Certificate (Certbot / Let's Encrypt)**:
-  - Production `https://` secure green padlock setup karna.
-* [ ] **MCA Viva Mock Defense**:
-  - Review of `VIVA_AND_INTERVIEW_QUESTIONS.md` (Docker, VPS, PM2, Nginx, MERN, AI questions).
+### ✅ Day 8: Oracle Cloud VPS Live Deployment (Docker + Nginx Proxy Manager + SSL + CI/CD) *(COMPLETED)*
+* [x] **Oracle Cloud Network & SSH Access**:
+  - SSH Key-based connection (`ssh -i key.key ubuntu@140.238.167.193`) + VCN Security List ingress setup.
+  - Audited running containers & isolated ShopNest on dedicated ports (`3001` frontend, `5001` backend) alongside existing services.
+* [x] **Multi-Stage Dockerization (`docker-compose.yml`)**:
+  - `backend/Dockerfile` (`node:22-alpine`, production deps only, running Express API on Port `5001`).
+  - `frontend/Dockerfile` (`builder` stage running Vite build with `VITE_API_URL=/api` ➔ lightweight `nginx:alpine` stage).
+* [x] **Nginx Reverse Proxy & SPA Routing (`frontend/nginx.conf`)**:
+  - `/api/` reverse proxied internally over private `shopnest-network` to `http://shopnest-backend:5001` (keeping backend port unexposed externally) + `client_max_body_size 10M` for Cloudinary uploads.
+  - `try_files $uri $uri/ /index.html;` for seamless React Router refresh on `/admin`, `/orders`, `/product/:id`.
+* [x] **Domain, Free SSL & Google OAuth Live Production**:
+  - Connected `shopnest-saksham.duckdns.org` via Nginx Proxy Manager (`web-proxy` network) with Free Let's Encrypt HTTPS (`https://shopnest-saksham.duckdns.org`).
+  - Updated `CLIENT_URL` CORS origins and Google Cloud Console Authorized JavaScript Origins.
+* [x] **GitHub Actions CI/CD Auto-Deploy (`.github/workflows/deploy.yml`)**:
+  - Automated `push` to `main` pipeline connecting over encrypted GitHub Secrets (`VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`) to pull, rebuild containers, and prune unused images.
+* [x] **MCA Viva & Architecture Documentation**:
+  - Comprehensive Q&A updated in `VIVA_AND_INTERVIEW_QUESTIONS.md` covering Docker, Nginx Reverse Proxy, SSL, RBAC, Gemini RAG, Redux, and Razorpay HMAC.
