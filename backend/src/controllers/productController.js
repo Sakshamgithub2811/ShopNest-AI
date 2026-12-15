@@ -1,5 +1,6 @@
 import Product from '../models/Product.js';
 import Review from '../models/Review.js';
+import Order from '../models/Order.js';
 import { generateSpecsForProduct } from './aiController.js';
 import {
   buildSubcategoryFilter,
@@ -283,6 +284,20 @@ export const createProductReview = async (req, res) => {
       return res.status(404).json({
         success: false,
         message: 'Product not found',
+      });
+    }
+
+    // Verified Purchase Check: Sirf wahi customer review kar sakta hai jisne ye product order kiya ho
+    const hasOrderedProduct = await Order.findOne({
+      user: req.user._id,
+      'orderItems.product': req.params.id,
+      status: { $ne: 'Cancelled' },
+    });
+
+    if (!hasOrderedProduct) {
+      return res.status(403).json({
+        success: false,
+        message: 'You can only review products that you have ordered.',
       });
     }
 

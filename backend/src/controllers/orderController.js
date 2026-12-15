@@ -2,6 +2,7 @@ import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import Cart from '../models/Cart.js';
 import User from '../models/User.js';
+import Review from '../models/Review.js';
 
 // @desc    Create new order
 // @route   POST /api/orders
@@ -131,11 +132,14 @@ export const getOrderById = async (req, res) => {
 export const getMyOrders = async (req, res) => {
   try {
     const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 });
+    const userReviews = await Review.find({ user: req.user._id }).select('product');
+    const reviewedProductIds = userReviews.map((r) => String(r.product));
 
     return res.status(200).json({
       success: true,
       count: orders.length,
       orders,
+      reviewedProductIds,
     });
   } catch (error) {
     return res.status(500).json({

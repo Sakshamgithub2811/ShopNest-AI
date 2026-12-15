@@ -21,6 +21,7 @@ import {
 import API from '../services/api';
 import RatingBadge from '../components/RatingBadge';
 import ProductSpecs from '../components/ProductSpecs';
+import ProductCard from '../components/ProductCard';
 import { getProductSubcategory } from '../utils/categories';
 import { addToCart } from '../redux/cartSlice';
 import { useAuth } from '../hooks/useAuth';
@@ -40,13 +41,7 @@ export const ProductDetailPage = ({ onOpenCart }) => {
   const [addedToast, setAddedToast] = useState(false);
   const [aiSummary, setAiSummary] = useState(null);
   const [summarizing, setSummarizing] = useState(false);
-
-  // Customer Review Form State
-  const [reviewRating, setReviewRating] = useState(5);
-  const [reviewComment, setReviewComment] = useState('');
-  const [submittingReview, setSubmittingReview] = useState(false);
-  const [reviewError, setReviewError] = useState('');
-  const [reviewSuccess, setReviewSuccess] = useState('');
+  const [suggestedProducts, setSuggestedProducts] = useState([]);
 
   const handleSummarizeReviews = async () => {
     try {
@@ -62,65 +57,60 @@ export const ProductDetailPage = ({ onOpenCart }) => {
     }
   };
 
-  const handleReviewSubmit = async (e) => {
-    e.preventDefault();
-    setReviewError('');
-    setReviewSuccess('');
-
-    if (!reviewComment.trim()) {
-      setReviewError('Please write a review comment before submitting.');
-      return;
-    }
-
-    try {
-      setSubmittingReview(true);
-      const res = await API.post(`/products/${id}/reviews`, {
-        rating: reviewRating,
-        comment: reviewComment.trim(),
-      });
-
-      if (res.data.success) {
-        setReviewComment('');
-        setReviewRating(5);
-        setReviewSuccess('Thank you! Your review has been published.');
-        setAiSummary(null);
-
-        // Refresh product rating & reviews list
-        const updated = await API.get(`/products/${id}`);
-        if (updated.data.success) {
-          setProduct(updated.data.product);
-          setReviews(updated.data.reviews || []);
-        }
-      }
-    } catch (err) {
-      setReviewError(err.response?.data?.message || 'Failed to submit review.');
-    } finally {
-      setSubmittingReview(false);
-    }
-  };
-
   useEffect(() => {
+    let ignore = false;
     const fetchProduct = async () => {
       try {
         setLoading(true);
         setError('');
+        setSuggestedProducts([]);
         const res = await API.get(`/products/${id}`);
+        if (ignore) return;
         if (res.data.success) {
-          setProduct(res.data.product);
+          const loadedProduct = res.data.product;
+          setProduct(loadedProduct);
           setReviews(res.data.reviews || []);
-          addRecentlyViewed(res.data.product);
+          addRecentlyViewed(loadedProduct);
+
+          // Fetch Suggested Products in same Electronics sub-category (fill up to 4)
+          try {
+            const sub = getProductSubcategory(loadedProduct);
+            const subRes = await API.get(
+              `/products?category=Electronics&subcategory=${encodeURIComponent(sub)}&limit=6`
+            );
+            let picks = (subRes.data?.products || []).filter((p) => p._id !== loadedProduct._id);
+            if (picks.length < 4) {
+              const allRes = await API.get('/products?category=Electronics&limit=8');
+              const seen = new Set([loadedProduct._id, ...picks.map((p) => p._id)]);
+              for (const candidate of allRes.data?.products || []) {
+                if (!seen.has(candidate._id)) {
+                  picks.push(candidate);
+                  seen.add(candidate._id);
+                }
+                if (picks.length >= 4) break;
+              }
+            }
+            if (!ignore) setSuggestedProducts(picks.slice(0, 4));
+          } catch {
+            // Silently skip suggestions if fetch fails
+          }
         } else {
           setError('Product not found.');
         }
       } catch (err) {
-        setError(err.response?.data?.message || 'Failed to load product details.');
+        if (!ignore) {
+          setError(err.response?.data?.message || 'Failed to load product details.');
+        }
       } finally {
-        setLoading(false);
+        if (!ignore) setLoading(false);
       }
     };
 
     fetchProduct();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    return () => {
+      ignore = true;
+    };
   }, [id]);
 
   const handleQuantityChange = (delta) => {
@@ -523,86 +513,19 @@ export const ProductDetailPage = ({ onOpenCart }) => {
             )}
           </div>
 
-          {/* Write a Review Form (Customers Only) */}
+          {/* Verified Purchase Review Notice (Reviews are submitted from My Orders) */}
           {!isAdmin && (
-            <div className="mb-8 p-5 rounded-2xl bg-slate-50/70 border border-slate-200/80">
-              <h4 className="text-sm font-bold text-slate-900 mb-1">Write a Customer Review</h4>
-              <p className="text-xs text-slate-500 mb-4">
-                Share your experience with this device to help other buyers.
-              </p>
-
-              {!user ? (
+            <div className="mb-6 px-4 py-3 rounded-lg bg-slate-50/70 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-slate-600">
+                Only verified buyers who purchased this device can submit a rating &amp; review.
+              </span>
+              {user && (
                 <Link
-                  to={`/login?redirect=/product/${id}`}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors"
+                  to="/orders"
+                  className="font-semibold text-indigo-600 hover:underline"
                 >
-                  <span>Sign in as Customer to Review</span>
+                  Review from My Orders →
                 </Link>
-              ) : (
-                <form onSubmit={handleReviewSubmit} className="space-y-3 text-xs">
-                  {reviewError && (
-                    <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-medium">
-                      {reviewError}
-                    </div>
-                  )}
-                  {reviewSuccess && (
-                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
-                      {reviewSuccess}
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1.5">Your Rating</label>
-                    <div className="flex items-center gap-1.5">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <button
-                          key={star}
-                          type="button"
-                          onClick={() => setReviewRating(star)}
-                          className="p-1 rounded-lg hover:bg-amber-50 transition-colors cursor-pointer"
-                          title={`${star} Star${star > 1 ? 's' : ''}`}
-                        >
-                          <Star
-                            className={`w-5 h-5 ${
-                              star <= reviewRating
-                                ? 'fill-amber-400 text-amber-400'
-                                : 'text-slate-300'
-                            }`}
-                          />
-                        </button>
-                      ))}
-                      <span className="ml-2 text-xs font-bold text-slate-700">
-                        {reviewRating} / 5
-                      </span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1.5">Your Review</label>
-                    <textarea
-                      rows="3"
-                      value={reviewComment}
-                      onChange={(e) => setReviewComment(e.target.value)}
-                      placeholder="Write your honest thoughts about build quality, battery, and performance..."
-                      className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl focus:border-indigo-600 focus:outline-hidden text-slate-900 leading-relaxed"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={submittingReview}
-                    className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
-                  >
-                    {submittingReview ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Submitting...</span>
-                      </>
-                    ) : (
-                      <span>Submit Review</span>
-                    )}
-                  </button>
-                </form>
               )}
             </div>
           )}
@@ -652,6 +575,34 @@ export const ProductDetailPage = ({ onOpenCart }) => {
             </div>
           )}
         </div>
+
+        {/* Suggested / Similar Products Section */}
+        {suggestedProducts.length > 0 && (
+          <div className="mt-12">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 block">
+                  Recommended For You
+                </span>
+                <h3 className="text-xl font-bold text-slate-900 tracking-tight">
+                  Suggested Products
+                </h3>
+              </div>
+              <Link
+                to="/"
+                className="text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors"
+              >
+                Browse All →
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {suggestedProducts.map((item) => (
+                <ProductCard key={item._id} product={item} onAddToCart={onOpenCart} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
