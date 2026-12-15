@@ -5,12 +5,8 @@ import { protect, admin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-// @desc    Upload product image to Cloudinary
-// @route   POST /api/upload
-// @access  Private/Admin
-router.post('/', protect, admin, upload.single('image'), (req, res) => {
+const handleCloudinaryUpload = (folder, transformation) => (req, res) => {
   try {
-    // 1. Check file mili ya nahi
     if (!req.file) {
       return res.status(400).json({
         success: false,
@@ -18,16 +14,8 @@ router.post('/', protect, admin, upload.single('image'), (req, res) => {
       });
     }
 
-    // 2. Cloudinary Upload Stream create karein
     const uploadStream = cloudinary.uploader.upload_stream(
-      {
-        folder: 'shopnest/products',
-        transformation: [
-          { width: 1000, height: 1000, crop: 'limit' },
-          { quality: 'auto' },
-          { fetch_format: 'auto' },
-        ],
-      },
+      { folder, transformation },
       (error, result) => {
         if (error) {
           return res.status(500).json({
@@ -36,7 +24,6 @@ router.post('/', protect, admin, upload.single('image'), (req, res) => {
           });
         }
 
-        // 3. Live Cloudinary image URL return karein
         return res.status(200).json({
           success: true,
           message: 'Image uploaded successfully to Cloudinary!',
@@ -46,7 +33,6 @@ router.post('/', protect, admin, upload.single('image'), (req, res) => {
       }
     );
 
-    // Buffer stream ko end karke upload trigger karein
     uploadStream.end(req.file.buffer);
   } catch (error) {
     return res.status(500).json({
@@ -54,6 +40,35 @@ router.post('/', protect, admin, upload.single('image'), (req, res) => {
       message: error.message,
     });
   }
-});
+};
+
+// @desc    Upload product image to Cloudinary
+// @route   POST /api/upload
+// @access  Private/Admin
+router.post(
+  '/',
+  protect,
+  admin,
+  upload.single('image'),
+  handleCloudinaryUpload('shopnest/products', [
+    { width: 1000, height: 1000, crop: 'limit' },
+    { quality: 'auto' },
+    { fetch_format: 'auto' },
+  ])
+);
+
+// @desc    Upload user profile avatar to Cloudinary
+// @route   POST /api/upload/avatar
+// @access  Private (Customer or Admin)
+router.post(
+  '/avatar',
+  protect,
+  upload.single('image'),
+  handleCloudinaryUpload('shopnest/avatars', [
+    { width: 400, height: 400, crop: 'fill', gravity: 'face' },
+    { quality: 'auto' },
+    { fetch_format: 'auto' },
+  ])
+);
 
 export default router;

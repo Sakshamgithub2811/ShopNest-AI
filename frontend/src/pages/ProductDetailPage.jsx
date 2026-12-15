@@ -517,7 +517,7 @@ export const ProductDetailPage = ({ onOpenCart }) => {
           {!isAdmin && (
             <div className="mb-6 px-4 py-3 rounded-lg bg-slate-50/70 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-slate-600">
-                Only verified buyers who purchased this device can submit a rating &amp; review.
+                Only verified buyers can submit a rating &amp; review once their order is delivered.
               </span>
               {user && (
                 <Link

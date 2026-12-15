@@ -287,17 +287,17 @@ export const createProductReview = async (req, res) => {
       });
     }
 
-    // Verified Purchase Check: Sirf wahi customer review kar sakta hai jisne ye product order kiya ho
-    const hasOrderedProduct = await Order.findOne({
+    // Verified Delivery Check: Sirf wahi customer review kar sakta hai jiska order Delivered ho chuka ho
+    const hasDeliveredOrder = await Order.findOne({
       user: req.user._id,
       'orderItems.product': req.params.id,
-      status: { $ne: 'Cancelled' },
+      status: 'Delivered',
     });
 
-    if (!hasOrderedProduct) {
+    if (!hasDeliveredOrder) {
       return res.status(403).json({
         success: false,
-        message: 'You can only review products that you have ordered.',
+        message: 'You can only review products after your order has been delivered.',
       });
     }
 

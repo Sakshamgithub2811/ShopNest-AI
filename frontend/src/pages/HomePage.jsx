@@ -82,11 +82,11 @@ export const HomePage = ({ onOpenCart }) => {
           return;
         }
 
-        // Standard Catalog Search / Browse Path (10 items initially, append on Load More)
+        // Standard Catalog Search / Browse Path (8 items = 2 rows initially, append on Show More)
         setAiIntent(null);
         const params = new URLSearchParams({
           page: String(page),
-          limit: '10',
+          limit: '8',
           category: 'Electronics',
         });
 
@@ -172,8 +172,14 @@ export const HomePage = ({ onOpenCart }) => {
       {/* 2. Trending Auto-Scrolling & 2-Finger Swipeable Showcase */}
       <TrendingStrip />
 
-      {/* 3. Catalog Section */}
-      <section id="catalog" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+      {/* 3. Recently Viewed Devices Section */}
+      <RecentlyViewedSection onOpenCart={onOpenCart} />
+
+      {/* 4. Top Rated Electronics Section */}
+      <TopRatedSection onOpenCart={onOpenCart} />
+
+      {/* 5. Featured Products Catalog Section (2 rows initially + Show More) */}
+      <section id="catalog" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1 block">
@@ -278,7 +284,7 @@ export const HomePage = ({ onOpenCart }) => {
                     : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${active ? 'text-slate-200' : 'text-slate-400'}`} />
+                <Icon className={`w-3.5 h-3.5 ${active ? 'opacity-85' : 'text-slate-400'}`} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -401,12 +407,6 @@ export const HomePage = ({ onOpenCart }) => {
           </>
         )}
       </section>
-
-      {/* 4. Top Rated Electronics Section */}
-      <TopRatedSection onOpenCart={onOpenCart} />
-
-      {/* 5. Recently Viewed Devices Section */}
-      <RecentlyViewedSection onOpenCart={onOpenCart} />
     </div>
   );
 };

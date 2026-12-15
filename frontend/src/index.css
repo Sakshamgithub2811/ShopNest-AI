@@ -159,14 +159,52 @@ html.dark .bg-emerald-50\/80 {
   background-color: rgba(16, 185, 129, 0.12);
 }
 
+html.dark .border-emerald-200,
+html.dark .border-emerald-200\/80,
+html.dark .border-emerald-200\/60 {
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+html.dark .text-emerald-700 {
+  color: #6ee7b7;
+}
+
+html.dark .text-emerald-800,
+html.dark .text-emerald-950 {
+  color: #a7f3d0;
+}
+
 html.dark .bg-rose-50,
 html.dark .bg-rose-50\/80 {
   background-color: rgba(244, 63, 94, 0.12);
 }
 
+html.dark .border-rose-200 {
+  border-color: rgba(244, 63, 94, 0.28);
+}
+
+html.dark .text-rose-700,
+html.dark .text-rose-800 {
+  color: #fda4af;
+}
+
 html.dark .bg-amber-50,
 html.dark .bg-amber-50\/80 {
   background-color: rgba(245, 158, 11, 0.12);
+}
+
+html.dark .border-amber-200,
+html.dark .border-amber-200\/60 {
+  border-color: rgba(245, 158, 11, 0.28);
+}
+
+html.dark .text-amber-700 {
+  color: #fcd34d;
+}
+
+html.dark .text-amber-800,
+html.dark .text-amber-950 {
+  color: #fde68a;
 }
 
 html.dark .bg-slate-950 {

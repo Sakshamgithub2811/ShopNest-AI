@@ -47,6 +47,7 @@ export const registerUser = async (req, res) => {
           email: user.email,
           role: user.role,
           phone: user.phone,
+          avatar: user.avatar || '',
           token: generateToken(user._id),
         },
       });
@@ -93,6 +94,7 @@ export const loginUser = async (req, res) => {
           email: user.email,
           role: user.role,
           phone: user.phone,
+          avatar: user.avatar || '',
           token: generateToken(user._id),
         },
       });
@@ -127,6 +129,7 @@ export const getUserProfile = async (req, res) => {
           email: user.email,
           role: user.role,
           phone: user.phone,
+          avatar: user.avatar || '',
           createdAt: user.createdAt,
         },
       });
@@ -155,6 +158,7 @@ export const updateUserProfile = async (req, res) => {
       user.name = req.body.name || user.name;
       user.email = req.body.email || user.email;
       if (req.body.phone !== undefined) user.phone = req.body.phone;
+      if (req.body.avatar !== undefined) user.avatar = req.body.avatar;
 
       // Agar user ne naya password diya ho
       if (req.body.password) {
@@ -172,6 +176,7 @@ export const updateUserProfile = async (req, res) => {
           email: updatedUser.email,
           role: updatedUser.role,
           phone: updatedUser.phone,
+          avatar: updatedUser.avatar || '',
           token: generateToken(updatedUser._id),
         },
       });
@@ -210,7 +215,7 @@ export const googleLogin = async (req, res) => {
     });
 
     const payload = ticket.getPayload();
-    const { email, name } = payload;
+    const { email, name, picture } = payload;
 
     // 2. Check kiya user MongoDB mein pehle se hai ya nahi
     let user = await User.findOne({ email });
@@ -223,7 +228,11 @@ export const googleLogin = async (req, res) => {
         email,
         password: randomPassword,
         role: 'user',
+        avatar: picture || '',
       });
+    } else if (!user.avatar && picture) {
+      user.avatar = picture;
+      await user.save();
     }
 
     // 4. ShopNest ka JWT token return kiya
@@ -236,6 +245,7 @@ export const googleLogin = async (req, res) => {
         email: user.email,
         role: user.role,
         phone: user.phone || '',
+        avatar: user.avatar || '',
         token: generateToken(user._id),
       },
     });

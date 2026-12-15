@@ -317,7 +317,7 @@ export const MyOrdersPage = () => {
                       <div className="space-y-2.5">
                         {order.orderItems?.map((item, idx) => {
                           const alreadyReviewed = reviewedIds.includes(String(item.product));
-                          const canReview = order.status !== 'Cancelled';
+                          const canReview = order.status === 'Delivered';
 
                           return (
                             <div

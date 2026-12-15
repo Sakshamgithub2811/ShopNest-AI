@@ -16,6 +16,7 @@ import {
   Package,
   ChevronRight,
   ArrowRight,
+  Camera,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import API from '../services/api';
@@ -26,6 +27,7 @@ export const ProfilePage = () => {
 
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -34,6 +36,7 @@ export const ProfilePage = () => {
     name: '',
     email: '',
     phone: '',
+    avatar: '',
     password: '',
     confirmPassword: '',
   });
@@ -59,6 +62,7 @@ export const ProfilePage = () => {
             name: profile.name || '',
             email: profile.email || '',
             phone: profile.phone || '',
+            avatar: profile.avatar || '',
           }));
           if (profile.createdAt) {
             setMemberSince(
@@ -78,7 +82,60 @@ export const ProfilePage = () => {
     };
 
     fetchProfile();
-  }, [user, navigate]);
+  }, [user?._id, navigate]);
+
+  const handleAvatarUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setError('Please select a valid image file (PNG, JPG, WEBP).');
+      return;
+    }
+
+    const uploadData = new FormData();
+    uploadData.append('image', file);
+
+    try {
+      setUploadingAvatar(true);
+      setError('');
+      setSuccess('');
+
+      const { data: uploadRes } = await API.post('/upload/avatar', uploadData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      if (uploadRes.success && uploadRes.url) {
+        const { data: profileRes } = await API.put('/auth/profile', {
+          avatar: uploadRes.url,
+        });
+
+        if (profileRes.success && profileRes.data) {
+          const updated = profileRes.data;
+          const updatedUser = {
+            _id: updated._id,
+            name: updated.name,
+            email: updated.email,
+            role: updated.role,
+            phone: updated.phone || '',
+            avatar: updated.avatar || uploadRes.url,
+          };
+          setUser(updatedUser);
+          localStorage.setItem('userInfo', JSON.stringify(updatedUser));
+          if (updated.token) {
+            setToken(updated.token);
+            localStorage.setItem('token', updated.token);
+          }
+          setFormData((prev) => ({ ...prev, avatar: updatedUser.avatar }));
+          setSuccess('Profile photo updated successfully!');
+        }
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to upload profile photo.');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -117,6 +174,7 @@ export const ProfilePage = () => {
         name: cleanName,
         email: cleanEmail,
         phone: cleanPhone,
+        avatar: formData.avatar,
       };
       if (formData.password) {
         payload.password = formData.password;
@@ -132,6 +190,7 @@ export const ProfilePage = () => {
           email: updated.email,
           role: updated.role,
           phone: updated.phone || '',
+          avatar: updated.avatar || '',
         };
 
         setUser(updatedUser);
@@ -193,9 +252,41 @@ export const ProfilePage = () => {
             {/* Left Identity Summary Card */}
             <div className="lg:col-span-4 bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-5">
               <div className="flex flex-col items-center text-center">
-                <div className="w-20 h-20 rounded-xl bg-slate-900 text-white flex items-center justify-center text-2xl font-black shadow-xs mb-4">
-                  {avatarInitial}
+                <div className="relative mb-3">
+                  <div className="w-20 h-20 rounded-xl bg-slate-900 text-white flex items-center justify-center text-2xl font-black shadow-xs overflow-hidden border border-slate-200/80">
+                    {formData.avatar ? (
+                      <img
+                        src={formData.avatar}
+                        alt={formData.name || user.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      avatarInitial
+                    )}
+                  </div>
                 </div>
+
+                <label className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-[11px] font-semibold text-slate-700 cursor-pointer transition-colors mb-3">
+                  {uploadingAvatar ? (
+                    <>
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      <span>Uploading...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Camera className="w-3.5 h-3.5" />
+                      <span>{formData.avatar ? 'Change Photo' : 'Upload Photo'}</span>
+                    </>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarUpload}
+                    disabled={uploadingAvatar}
+                    className="hidden"
+                  />
+                </label>
+
                 <h2 className="text-base font-bold text-slate-900">{formData.name || user.name}</h2>
                 <p className="text-xs text-slate-500 mt-0.5 break-all">
                   {formData.email || user.email}
