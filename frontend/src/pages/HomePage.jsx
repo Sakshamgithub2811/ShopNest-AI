@@ -1,12 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
 import {
   Loader2,
-  Search,
   ChevronDown,
   ArrowUpDown,
   Cpu,
   SlidersHorizontal,
-  X,
   Laptop,
   Smartphone,
   Tv,
@@ -27,14 +25,18 @@ const CATEGORY_TABS = [
   { label: 'Audio', value: 'Audio', icon: Headphones },
 ];
 
-export const HomePage = ({ onOpenCart }) => {
+export const HomePage = ({
+  onOpenCart,
+  searchTerm = '',
+  setSearchTerm,
+  aiMode = false,
+  setAiMode,
+  searchTriggerCount = 0,
+}) => {
   const [products, setProducts] = useState([]);
   const [selectedSubcategory, setSelectedSubcategory] = useState('');
-  const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [aiMode, setAiMode] = useState(false);
   const [aiIntent, setAiIntent] = useState(null);
-  const [aiTriggerCount, setAiTriggerCount] = useState(0);
   const [sortBy, setSortBy] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -131,7 +133,7 @@ export const HomePage = ({ onOpenCart }) => {
     return () => {
       ignore = true;
     };
-  }, [page, debouncedSearch, sortBy, aiMode, aiTriggerCount, selectedSubcategory]);
+  }, [page, debouncedSearch, sortBy, aiMode, searchTriggerCount, selectedSubcategory]);
 
   // Apply client-side sorting when viewing AI Smart Search results
   const displayedProducts = useMemo(() => {
@@ -143,103 +145,65 @@ export const HomePage = ({ onOpenCart }) => {
     return copy;
   }, [products, aiIntent, sortBy]);
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    setDebouncedSearch(searchTerm);
-    setPage(1);
-    if (aiMode && searchTerm.trim().length >= 2) {
-      setAiTriggerCount((c) => c + 1);
-    }
-  };
-
   const handleClearSearch = () => {
-    setSearchTerm('');
+    setSearchTerm?.('');
     setDebouncedSearch('');
     setAiIntent(null);
     setPage(1);
   };
 
+  const isSearching = debouncedSearch.trim().length > 0;
+
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 pb-6 selection:bg-slate-900 selection:text-white">
-      {/* 1. Flipkart-Style Promotional Hero Banner */}
-      <HeroBanner
-        onSelectCategory={(sub) => {
-          setSelectedSubcategory(sub);
-          setPage(1);
-        }}
-      />
+      {!isSearching && (
+        <>
+          {/* 1. Flipkart-Style Promotional Hero Banner */}
+          <HeroBanner
+            onSelectCategory={(sub) => {
+              setSelectedSubcategory(sub);
+              setPage(1);
+            }}
+          />
 
-      {/* 2. Trending Auto-Scrolling & 2-Finger Swipeable Showcase */}
-      <TrendingStrip />
+          {/* 2. Trending Auto-Scrolling & 2-Finger Swipeable Showcase */}
+          <TrendingStrip />
 
-      {/* 3. Recently Viewed Devices Section */}
-      <RecentlyViewedSection onOpenCart={onOpenCart} />
+          {/* 3. Recently Viewed Devices Section */}
+          <RecentlyViewedSection onOpenCart={onOpenCart} />
 
-      {/* 4. Top Rated Electronics Section */}
-      <TopRatedSection onOpenCart={onOpenCart} />
+          {/* 4. Top Rated Electronics Section */}
+          <TopRatedSection onOpenCart={onOpenCart} />
+        </>
+      )}
 
       {/* 5. Featured Products Catalog Section (2 rows initially + Show More) */}
-      <section id="catalog" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+      <section id="catalog" className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${isSearching ? 'pt-8' : 'pt-12'}`}>
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1 block">
               {selectedSubcategory ? `Electronics • ${selectedSubcategory}` : 'Electronics Catalog'} ({totalProducts} Items)
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              {selectedSubcategory ? `${selectedSubcategory} Collection` : 'Featured Electronics'}
+              {isSearching
+                ? `Search Results for "${debouncedSearch.trim()}"`
+                : selectedSubcategory
+                  ? `${selectedSubcategory} Collection`
+                  : 'Featured Electronics'}
             </h2>
           </div>
 
-          {/* Search, Smart Search Toggle, Sort & Electronics Tag */}
+          {/* Sort & Electronics Tag (Search lives cleanly in Top Navbar) */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <form onSubmit={handleSearchSubmit} className="relative w-full sm:w-72">
-              {aiMode ? (
-                <SlidersHorizontal className="w-3.5 h-3.5 text-slate-700 absolute left-3 top-2.5" />
-              ) : (
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
-              )}
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder={aiMode ? 'Try: laptop under 70000...' : 'Search electronics...'}
-                className={`w-full pl-8 pr-8 py-1.5 bg-white border rounded-lg text-xs focus:outline-hidden text-slate-900 transition-colors ${
-                  aiMode
-                    ? 'border-slate-500 focus:border-slate-900'
-                    : 'border-slate-200 focus:border-slate-500'
-                }`}
-              />
-              {searchTerm && (
-                <button
-                  type="button"
-                  onClick={handleClearSearch}
-                  title="Clear search"
-                  className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-700 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </form>
-
-            <button
-              type="button"
-              onClick={() => {
-                const nextMode = !aiMode;
-                setAiMode(nextMode);
-                setDebouncedSearch(searchTerm);
-                setPage(1);
-                if (!nextMode) setAiIntent(null);
-              }}
-              title="Search naturally by budget & product type"
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                aiMode
-                  ? 'bg-slate-900 text-white border-slate-900 hover:bg-slate-800'
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300'
-              }`}
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>Smart Search</span>
-            </button>
+            {isSearching && (
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 cursor-pointer"
+              >
+                Clear Search
+              </button>
+            )}
 
             <div className="relative flex items-center">
               <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />

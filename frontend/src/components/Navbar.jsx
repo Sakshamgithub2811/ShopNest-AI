@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
   ShoppingCart,
@@ -13,18 +13,113 @@ import {
   LayoutDashboard,
   Sun,
   Moon,
+  Search,
+  SlidersHorizontal,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../context/ThemeContext';
 
-export const Navbar = ({ onOpenAiChat, onOpenCart }) => {
+const NavbarSearch = ({
+  searchTerm,
+  aiMode,
+  onChange,
+  onClear,
+  onSubmit,
+  onToggleAi,
+  className = '',
+}) => (
+  <form onSubmit={onSubmit} className={`flex items-center gap-2 ${className}`}>
+    <div className="relative flex-1 min-w-0">
+      {aiMode ? (
+        <SlidersHorizontal className="w-3.5 h-3.5 text-slate-700 absolute left-3 top-2.5" />
+      ) : (
+        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+      )}
+      <input
+        type="text"
+        value={searchTerm}
+        onChange={onChange}
+        placeholder={aiMode ? 'Try: laptop under 70000...' : 'Search electronics...'}
+        className={`w-full pl-8 pr-8 py-1.5 bg-white border rounded-lg text-xs focus:outline-hidden text-slate-900 transition-colors ${
+          aiMode
+            ? 'border-slate-500 focus:border-slate-900'
+            : 'border-slate-200 focus:border-slate-500'
+        }`}
+      />
+      {searchTerm && (
+        <button
+          type="button"
+          onClick={onClear}
+          title="Clear search"
+          className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-700 cursor-pointer"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
+      )}
+    </div>
+
+    <button
+      type="button"
+      onClick={onToggleAi}
+      title="Search naturally by budget & product type"
+      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer shrink-0 ${
+        aiMode
+          ? 'bg-slate-900 text-white border-slate-900 hover:bg-slate-800'
+          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300'
+      }`}
+    >
+      <SlidersHorizontal className="w-3.5 h-3.5" />
+      <span>Smart Search</span>
+    </button>
+  </form>
+);
+
+export const Navbar = ({
+  onOpenAiChat,
+  onOpenCart,
+  searchTerm = '',
+  setSearchTerm,
+  aiMode = false,
+  setAiMode,
+  onTriggerSearch,
+}) => {
   const { user, isAdmin, wishlistIds = [], logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const totalQuantity = useSelector((state) => state.cart.totalQuantity);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const dropdownRef = useRef(null);
+
+  const handleSearchChange = (e) => {
+    const val = e.target.value;
+    setSearchTerm?.(val);
+    if (val.trim() && location.pathname !== '/') {
+      navigate('/');
+    }
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (location.pathname !== '/') {
+      navigate('/');
+    }
+    onTriggerSearch?.();
+  };
+
+  const handleClearSearch = () => {
+    setSearchTerm?.('');
+  };
+
+  const handleToggleAi = () => {
+    const nextMode = !aiMode;
+    setAiMode?.(nextMode);
+    if (nextMode && searchTerm.trim() && location.pathname !== '/') {
+      navigate('/');
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -67,12 +162,23 @@ export const Navbar = ({ onOpenAiChat, onOpenCart }) => {
           </div>
         </Link>
 
+        {/* Top Search + Smart Search (Desktop) */}
+        <NavbarSearch
+          searchTerm={searchTerm}
+          aiMode={aiMode}
+          onChange={handleSearchChange}
+          onClear={handleClearSearch}
+          onSubmit={handleSearchSubmit}
+          onToggleAi={handleToggleAi}
+          className="hidden md:flex flex-1 max-w-md mx-2"
+        />
+
         {/* Center Nav Links */}
-        <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+        <nav className="hidden lg:flex items-center gap-5 text-xs font-semibold text-slate-600 uppercase tracking-wider shrink-0">
           <Link to="/" className="hover:text-slate-900 transition-colors">
             Store
           </Link>
-          <a href="#catalog" className="hover:text-slate-900 transition-colors">
+          <a href="/#catalog" className="hover:text-slate-900 transition-colors">
             Catalog
           </a>
           <button
@@ -288,6 +394,19 @@ export const Navbar = ({ onOpenAiChat, onOpenCart }) => {
             </>
           )}
         </div>
+      </div>
+
+      {/* Mobile Top Search + Smart Search Bar */}
+      <div className="md:hidden px-4 pb-3">
+        <NavbarSearch
+          searchTerm={searchTerm}
+          aiMode={aiMode}
+          onChange={handleSearchChange}
+          onClear={handleClearSearch}
+          onSubmit={handleSearchSubmit}
+          onToggleAi={handleToggleAi}
+          className="w-full"
+        />
       </div>
     </header>
   );

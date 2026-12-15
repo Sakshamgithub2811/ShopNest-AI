@@ -23,6 +23,9 @@ import Footer from './components/Footer';
 function App() {
   const [isAiOpen, setIsAiOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [aiMode, setAiMode] = useState(false);
+  const [searchTriggerCount, setSearchTriggerCount] = useState(0);
 
   return (
     <Provider store={store}>
@@ -34,10 +37,27 @@ function App() {
               <Navbar
                 onOpenAiChat={() => setIsAiOpen(true)}
                 onOpenCart={() => setIsCartOpen(true)}
+                searchTerm={searchTerm}
+                setSearchTerm={setSearchTerm}
+                aiMode={aiMode}
+                setAiMode={setAiMode}
+                onTriggerSearch={() => setSearchTriggerCount((c) => c + 1)}
               />
               <main className="flex-1">
                 <Routes>
-                  <Route path="/" element={<HomePage onOpenCart={() => setIsCartOpen(true)} />} />
+                  <Route
+                    path="/"
+                    element={
+                      <HomePage
+                        onOpenCart={() => setIsCartOpen(true)}
+                        searchTerm={searchTerm}
+                        setSearchTerm={setSearchTerm}
+                        aiMode={aiMode}
+                        setAiMode={setAiMode}
+                        searchTriggerCount={searchTriggerCount}
+                      />
+                    }
+                  />
                   <Route path="/product/:id" element={<ProductDetailPage onOpenCart={() => setIsCartOpen(true)} />} />
                   <Route path="/orders" element={<MyOrdersPage onOpenCart={() => setIsCartOpen(true)} />} />
                   <Route path="/wishlist" element={<WishlistPage onOpenCart={() => setIsCartOpen(true)} />} />
