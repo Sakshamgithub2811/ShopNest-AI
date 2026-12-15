@@ -145,8 +145,13 @@ export const HomePage = ({ onOpenCart }) => {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 pb-6 selection:bg-slate-900 selection:text-white">
-      {/* 1. Hero Showcase Banner */}
-      <HeroBanner />
+      {/* 1. Flipkart-Style Promotional Hero Banner */}
+      <HeroBanner
+        onSelectCategory={(sub) => {
+          setSelectedSubcategory(sub);
+          setPage(1);
+        }}
+      />
 
       {/* 2. Catalog Section */}
       <section id="catalog" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
