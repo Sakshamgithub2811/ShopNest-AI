@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../context/ThemeContext';
+import { UserAvatar } from './UserAvatar';
 
 const NavbarSearch = ({
   searchTerm,
@@ -226,15 +227,11 @@ export const Navbar = ({
                 aria-haspopup="menu"
               >
                 <div className="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden">
-                  {user.avatar ? (
-                    <img
-                      src={user.avatar}
-                      alt={user.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    user.name?.charAt(0)?.toUpperCase() || <User className="w-3.5 h-3.5" />
-                  )}
+                  <UserAvatar
+                    src={user.avatar}
+                    alt={user.name}
+                    fallback={user.name?.charAt(0)?.toUpperCase() || <User className="w-3.5 h-3.5" />}
+                  />
                 </div>
                 <div className="flex flex-col text-left">
                   <span className="text-xs font-semibold text-slate-900 leading-tight">

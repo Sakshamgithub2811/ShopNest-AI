@@ -19,6 +19,7 @@ import {
   Camera,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { UserAvatar } from '../components/UserAvatar';
 import API from '../services/api';
 
 export const ProfilePage = () => {
@@ -254,15 +255,11 @@ export const ProfilePage = () => {
               <div className="flex flex-col items-center text-center">
                 <div className="relative mb-3">
                   <div className="w-20 h-20 rounded-xl bg-slate-900 text-white flex items-center justify-center text-2xl font-black shadow-xs overflow-hidden border border-slate-200/80">
-                    {formData.avatar ? (
-                      <img
-                        src={formData.avatar}
-                        alt={formData.name || user.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      avatarInitial
-                    )}
+                    <UserAvatar
+                      src={formData.avatar}
+                      alt={formData.name || user.name}
+                      fallback={avatarInitial}
+                    />
                   </div>
                 </div>
 
