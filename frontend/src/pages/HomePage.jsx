@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import API from '../services/api';
 import HeroBanner from '../components/HeroBanner';
+import TrendingStrip from '../components/TrendingStrip';
 import ProductCard from '../components/ProductCard';
 
 const CATEGORY_TABS = [
@@ -153,8 +154,11 @@ export const HomePage = ({ onOpenCart }) => {
         }}
       />
 
-      {/* 2. Catalog Section */}
-      <section id="catalog" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+      {/* 2. Trending Auto-Scrolling & 2-Finger Swipeable Showcase */}
+      <TrendingStrip />
+
+      {/* 3. Catalog Section */}
+      <section id="catalog" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1 block">
