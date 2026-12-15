@@ -355,9 +355,6 @@ export const ProfilePage = () => {
             <div className="lg:col-span-8 bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
               <div className="pb-4 mb-6 border-b border-slate-100">
                 <h3 className="text-base font-bold text-slate-900">Edit Personal Information</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Keep your contact details updated for smooth checkout and order alerts.
-                </p>
               </div>
 
               {error && (

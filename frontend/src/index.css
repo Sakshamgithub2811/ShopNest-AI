@@ -16,11 +16,107 @@ html.dark {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: #f5f4ef;
+  color: #1c1917;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ============================================================================
+   Warm Alabaster / Stone Light Mode (Human Editorial Surface)
+   Canvas: #f5f4ef | Cards: #fcfbf8 | Surfaces: #efede6 | Borders: #e6e2da
+   ============================================================================ */
+html:not(.dark) .bg-\[\#f8fafc\] {
+  background-color: #f5f4ef;
+}
+
+html:not(.dark) .bg-white {
+  background-color: #fcfbf8;
+}
+
+html:not(.dark) .bg-white\/95,
+html:not(.dark) .bg-white\/90,
+html:not(.dark) .bg-white\/85 {
+  background-color: rgba(250, 249, 245, 0.9);
+}
+
+html:not(.dark) .bg-slate-50,
+html:not(.dark) .bg-slate-50\/90,
+html:not(.dark) .bg-slate-50\/80,
+html:not(.dark) .bg-slate-50\/70,
+html:not(.dark) .bg-slate-50\/60 {
+  background-color: #f2f0e9;
+}
+
+html:not(.dark) .bg-slate-100 {
+  background-color: #eae7de;
+}
+
+html:not(.dark) .hover\:bg-slate-50:hover,
+html:not(.dark) .hover\:bg-slate-50\/60:hover,
+html:not(.dark) .hover\:bg-slate-100:hover,
+html:not(.dark) .hover\:bg-slate-200:hover,
+html:not(.dark) .hover\:bg-slate-200\/80:hover {
+  background-color: #e6e3d8;
+}
+
+html:not(.dark) .text-slate-900,
+html:not(.dark) .text-slate-800 {
+  color: #1c1917;
+}
+
+html:not(.dark) .text-slate-700 {
+  color: #44403c;
+}
+
+html:not(.dark) .text-slate-600,
+html:not(.dark) .text-slate-500 {
+  color: #57534e;
+}
+
+html:not(.dark) .border-slate-100,
+html:not(.dark) .border-slate-100\/80,
+html:not(.dark) .border-slate-100\/90,
+html:not(.dark) .border-slate-200,
+html:not(.dark) .border-slate-200\/90,
+html:not(.dark) .border-slate-200\/80,
+html:not(.dark) .border-slate-200\/70,
+html:not(.dark) .border-slate-200\/60,
+html:not(.dark) .border-slate-300,
+html:not(.dark) .border-slate-300\/80 {
+  border-color: #e5e1d8;
+}
+
+html:not(.dark) .bg-slate-900.text-white {
+  background-color: #1c1917;
+  color: #faf9f5;
+}
+
+html:not(.dark) .bg-slate-900.text-white:hover {
+  background-color: #292524;
+}
+
+html:not(.dark) .product-photo-frame {
+  background-color: #ffffff;
+  border-color: #ebe7de;
+}
+
+html:not(.dark) input,
+html:not(.dark) select,
+html:not(.dark) textarea {
+  background-color: #fcfbf8;
+  border-color: #e2ded3;
+  color: #1c1917;
+}
+
+html:not(.dark)::-webkit-scrollbar-track,
+html:not(.dark) ::-webkit-scrollbar-track {
+  background: #efede6;
+}
+
+html:not(.dark) ::-webkit-scrollbar-thumb {
+  background: #d6d2c7;
 }
 
 /* ============================================================================

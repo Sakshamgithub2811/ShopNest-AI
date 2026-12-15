@@ -5,7 +5,7 @@ import {
   ShoppingCart,
   User,
   ShieldCheck,
-  MessageSquare,
+  BotMessageSquare,
   Package,
   Heart,
   ChevronDown,
@@ -14,7 +14,7 @@ import {
   Sun,
   Moon,
   Search,
-  SlidersHorizontal,
+  BrainCircuit,
   X,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
@@ -32,7 +32,7 @@ const NavbarSearch = ({
   <form onSubmit={onSubmit} className={`flex items-center gap-2 ${className}`}>
     <div className="relative flex-1 min-w-0">
       {aiMode ? (
-        <SlidersHorizontal className="w-3.5 h-3.5 text-slate-700 absolute left-3 top-2.5" />
+        <BrainCircuit className="w-3.5 h-3.5 text-slate-700 absolute left-3 top-2.5" />
       ) : (
         <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
       )}
@@ -69,7 +69,7 @@ const NavbarSearch = ({
           : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300'
       }`}
     >
-      <SlidersHorizontal className="w-3.5 h-3.5" />
+      <BrainCircuit className="w-3.5 h-3.5" />
       <span>Smart Search</span>
     </button>
   </form>
@@ -148,15 +148,17 @@ export const Navbar = ({
     <header className="sticky top-0 z-50 w-full backdrop-blur-md bg-white/85 border-b border-slate-200/80 transition-all">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand Logo */}
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm">
-            S
-          </div>
+        <Link to="/" className="flex items-center gap-2 shrink-0 group">
+          <img
+            src="/logo-mark.png"
+            alt="ShopNest Electronics"
+            className="w-9 h-9 object-contain shrink-0"
+          />
           <div className="flex flex-col">
-            <span className="text-base font-bold tracking-tight text-slate-900 leading-tight">
-              Shop<span className="text-indigo-600">Nest</span>
+            <span className="text-base font-extrabold tracking-tight text-slate-900 leading-tight">
+              <span className="text-[#f97316]">Shop</span>Nest
             </span>
-            <span className="text-[10px] font-medium text-slate-400 tracking-wider uppercase leading-none">
+            <span className="text-[10px] font-medium text-slate-500 tracking-widest uppercase leading-none">
               Electronics
             </span>
           </div>
@@ -186,7 +188,7 @@ export const Navbar = ({
             onClick={onOpenAiChat}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-800 border border-slate-200/80 text-[11px] font-semibold transition-colors cursor-pointer"
           >
-            <MessageSquare className="w-3.5 h-3.5 text-slate-600" />
+            <BotMessageSquare className="w-3.5 h-3.5 text-slate-600" />
             <span>Assistant</span>
           </button>
         </nav>

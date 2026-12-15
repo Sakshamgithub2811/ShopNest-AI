@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import { MessageSquare } from 'lucide-react';
+import { BotMessageSquare } from 'lucide-react';
 import { store } from './redux/store';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -84,7 +84,7 @@ function App() {
                 className="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-lg border border-slate-700/80 transition-colors cursor-pointer"
                 title="Open Shopping Assistant"
               >
-                <MessageSquare className="w-4 h-4" />
+                <BotMessageSquare className="w-4 h-4" />
                 <span>Shopping Help</span>
               </button>
 

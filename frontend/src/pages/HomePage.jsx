@@ -4,7 +4,7 @@ import {
   ChevronDown,
   ArrowUpDown,
   Cpu,
-  SlidersHorizontal,
+  BrainCircuit,
   Laptop,
   Smartphone,
   Tv,
@@ -260,7 +260,7 @@ export const HomePage = ({
           <div className="mb-6 px-4 py-2.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex flex-wrap items-center gap-2 text-slate-700">
               <span className="inline-flex items-center gap-1.5 font-bold text-slate-900">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-slate-600" />
+                <BrainCircuit className="w-3.5 h-3.5 text-slate-600" />
                 Smart Search Filters:
               </span>
               {aiIntent.extractedKeywords?.length > 0 && (
