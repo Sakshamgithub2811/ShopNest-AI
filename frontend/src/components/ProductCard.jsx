@@ -4,6 +4,7 @@ import { ShoppingBag, ArrowRight, Heart } from 'lucide-react';
 import { addToCart } from '../redux/cartSlice';
 import { useAuth } from '../hooks/useAuth';
 import RatingBadge from './RatingBadge';
+import { getProductSubcategory } from '../utils/categories';
 
 export const ProductCard = ({ product, onAddToCart }) => {
   const dispatch = useDispatch();
@@ -36,7 +37,7 @@ export const ProductCard = ({ product, onAddToCart }) => {
       <div>
         {/* Product Image Frame with Smooth Inner Zoom & Link */}
         <Link to={`/product/${product._id}`} className="block">
-          <div className="relative aspect-square w-full rounded-xl bg-slate-50/80 border border-slate-100/80 overflow-hidden flex items-center justify-center p-5 mb-4 cursor-pointer">
+          <div className="product-photo-frame relative aspect-square w-full rounded-xl bg-slate-50/80 border border-slate-100/80 overflow-hidden flex items-center justify-center p-5 mb-4 cursor-pointer">
             <img
               src={product.image_url}
               alt={product.name}
@@ -45,7 +46,7 @@ export const ProductCard = ({ product, onAddToCart }) => {
             />
             {product.category && (
               <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-white/90 backdrop-blur-xs text-slate-700 border border-slate-200/60 shadow-2xs">
-                {product.category}
+                {getProductSubcategory(product)}
               </span>
             )}
             {!isAdmin && (

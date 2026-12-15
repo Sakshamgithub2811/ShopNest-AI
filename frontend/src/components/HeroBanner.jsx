@@ -14,11 +14,11 @@ export const HeroBanner = () => {
     <section className="relative overflow-hidden pt-14 pb-16 px-4 sm:px-6 lg:px-8 text-center bg-white border-b border-slate-200/80">
       {/* Aceternity Subtle Ambient Glow & Dot Grid Overlay */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-b from-indigo-100/60 via-purple-50/40 to-transparent rounded-full blur-3xl" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-b from-indigo-100/60 via-purple-50/40 dark:from-indigo-500/20 dark:via-purple-500/10 to-transparent rounded-full blur-3xl" />
         <div
-          className="absolute inset-0 opacity-[0.06]"
+          className="absolute inset-0 opacity-[0.06] dark:opacity-[0.15]"
           style={{
-            backgroundImage: `radial-gradient(rgba(15, 23, 42, 0.4) 1px, transparent 1px)`,
+            backgroundImage: `radial-gradient(rgba(99, 102, 241, 0.45) 1px, transparent 1px)`,
             backgroundSize: '24px 24px',
           }}
         />

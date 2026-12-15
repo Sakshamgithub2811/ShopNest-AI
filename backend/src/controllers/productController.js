@@ -1,6 +1,10 @@
 import Product from '../models/Product.js';
 import Review from '../models/Review.js';
 import { generateSpecsForProduct } from './aiController.js';
+import {
+  buildSubcategoryFilter,
+  inferSubcategory,
+} from '../utils/subcategoryHelper.js';
 
 // @desc    Fetch all products with Search, Filtering & Pagination
 // @route   GET /api/products
@@ -10,7 +14,7 @@ export const getProducts = async (req, res) => {
     const pageSize = Number(req.query.limit) || 8; // Ek page par 8 products
     const page = Number(req.query.page) || 1;
 
-    // 1. Search by Keyword (Name regex match)
+    // 1. Search by Keyword (Name or Description regex match)
     const keyword = req.query.keyword
       ? {
           name: {
@@ -18,25 +22,25 @@ export const getProducts = async (req, res) => {
             $options: 'i', // Case-insensitive
           },
         }
-      : {};
+      : null;
 
-    // 2. Filter by Category
-    const category = req.query.category ? { category: req.query.category } : {};
+    // 2. Filter by Category & Sub-category (Laptop / Mobile / TV)
+    const category = req.query.category ? { category: req.query.category } : null;
+    const subcategoryFilter = req.query.subcategory
+      ? buildSubcategoryFilter(req.query.subcategory)
+      : null;
 
     // 3. Filter by Price Range
-    let priceFilter = {};
+    let priceFilter = null;
     if (req.query.minPrice || req.query.maxPrice) {
-      priceFilter.price = {};
+      priceFilter = { price: {} };
       if (req.query.minPrice) priceFilter.price.$gte = Number(req.query.minPrice);
       if (req.query.maxPrice) priceFilter.price.$lte = Number(req.query.maxPrice);
     }
 
-    // Saari queries ko merge kiya
-    const query = {
-      ...keyword,
-      ...category,
-      ...priceFilter,
-    };
+    // Saari queries ko safely $and me merge kiya taaki $or overwrite na ho
+    const conditions = [keyword, category, subcategoryFilter, priceFilter].filter(Boolean);
+    const query = conditions.length > 0 ? { $and: conditions } : {};
 
     // Total matched products count
     const count = await Product.countDocuments(query);
@@ -122,14 +126,26 @@ export const getTopProducts = async (req, res) => {
 // @access  Private/Admin
 export const createProduct = async (req, res) => {
   try {
-    const { name, price, description, image_url, public_id, category, stock, specs } = req.body;
+    const {
+      name,
+      price,
+      description,
+      image_url,
+      public_id,
+      category,
+      subcategory,
+      stock,
+      specs,
+    } = req.body;
+
+    const resolvedSubcategory = inferSubcategory({ subcategory, name, description });
 
     let resolvedSpecs = Array.isArray(specs) && specs.length > 0 ? specs : [];
     if (resolvedSpecs.length === 0) {
       const aiSpecs = await generateSpecsForProduct({
         name,
         description,
-        category: category || 'Electronics',
+        category: `${category || 'Electronics'} - ${resolvedSubcategory}`,
       });
       if (aiSpecs) resolvedSpecs = aiSpecs;
     }
@@ -142,6 +158,7 @@ export const createProduct = async (req, res) => {
       image_url,
       public_id: public_id || '',
       category: category || 'Electronics',
+      subcategory: resolvedSubcategory,
       stock,
       specs: resolvedSpecs,
     });
@@ -166,7 +183,16 @@ export const createProduct = async (req, res) => {
 // @access  Private/Admin
 export const updateProduct = async (req, res) => {
   try {
-    const { name, price, description, image_url, public_id, category, stock } = req.body;
+    const {
+      name,
+      price,
+      description,
+      image_url,
+      public_id,
+      category,
+      subcategory,
+      stock,
+    } = req.body;
 
     const product = await Product.findById(req.params.id);
 
@@ -183,6 +209,18 @@ export const updateProduct = async (req, res) => {
     product.image_url = image_url || product.image_url;
     if (public_id !== undefined) product.public_id = public_id;
     product.category = category || product.category;
+    if (subcategory !== undefined) {
+      product.subcategory = inferSubcategory({
+        subcategory,
+        name: product.name,
+        description: product.description,
+      });
+    } else if (!product.subcategory) {
+      product.subcategory = inferSubcategory({
+        name: product.name,
+        description: product.description,
+      });
+    }
     product.stock = stock !== undefined ? stock : product.stock;
 
     const updatedProduct = await product.save();

@@ -1,6 +1,10 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import Product from '../models/Product.js';
 import Review from '../models/Review.js';
+import {
+  buildSubcategoryFilter,
+  inferSubcategory,
+} from '../utils/subcategoryHelper.js';
 // Google Gemini AI Setup
 const getGeminiModel = () => {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -27,7 +31,7 @@ export const chatWithNestAI = async (req, res) => {
 
     // 1. Context Injection: MongoDB se currently available products fetch kiye
     const availableProducts = await Product.find({})
-      .select('name price category rating stock')
+      .select('name price category subcategory description rating stock')
       .limit(15);
 
     // 🔒 Code-Level Deterministic Guardrail: Agar DB me 0 products hain toh LLM ko call hi mat karo
@@ -57,7 +61,7 @@ export const chatWithNestAI = async (req, res) => {
     const productCatalog = availableProducts
       .map(
         (p) =>
-          `- ${p.name} (Category: ${p.category}, Price: ₹${p.price}, Rating: ${p.rating}⭐, Stock: ${p.stock})`
+          `- ${p.name} (Category: ${p.category} - ${inferSubcategory(p)}, Price: ₹${p.price}, Rating: ${p.rating}⭐, Stock: ${p.stock})`
       )
       .join('\n');
 
@@ -256,7 +260,7 @@ Do not include any text outside the JSON.`;
 // @access  Public
 export const smartSearch = async (req, res) => {
   try {
-    const { query } = req.query;
+    const { query, subcategory } = req.query;
     if (!query) {
       return res.status(400).json({ success: false, message: 'Search query is required' });
     }
@@ -315,21 +319,26 @@ Return ONLY valid JSON.`;
           ? []
           : [query.trim()];
 
-    const dbQuery = {
-      category: 'Electronics',
-    };
+    const conditions = [{ category: 'Electronics' }];
+    const subFilter = subcategory ? buildSubcategoryFilter(subcategory) : null;
+    if (subFilter) {
+      conditions.push(subFilter);
+    }
     if (activeKeywords.length > 0) {
-      dbQuery.$or = activeKeywords.flatMap((kw) => {
-        const safeKw = escapeRegex(kw);
-        return [
-          { name: { $regex: safeKw, $options: 'i' } },
-          { description: { $regex: safeKw, $options: 'i' } },
-        ];
+      conditions.push({
+        $or: activeKeywords.flatMap((kw) => {
+          const safeKw = escapeRegex(kw);
+          return [
+            { name: { $regex: safeKw, $options: 'i' } },
+            { description: { $regex: safeKw, $options: 'i' } },
+          ];
+        }),
       });
     }
     if (maxPrice && !isNaN(maxPrice)) {
-      dbQuery.price = { $lte: Number(maxPrice) };
+      conditions.push({ price: { $lte: Number(maxPrice) } });
     }
+    const dbQuery = conditions.length === 1 ? conditions[0] : { $and: conditions };
     const products = await Product.find(dbQuery).sort({ createdAt: -1 }).limit(12);
     return res.status(200).json({
       success: true,

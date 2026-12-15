@@ -14,6 +14,7 @@ import {
 import { Link } from 'react-router-dom';
 import API from '../services/api';
 import AddProductModal from './AddProductModal';
+import { getProductSubcategory } from '../utils/categories';
 
 export const AdminProductsTable = ({ products = [], loading, onRefresh }) => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -25,7 +26,8 @@ export const AdminProductsTable = ({ products = [], loading, onRefresh }) => {
   const filteredProducts = products.filter(
     (p) =>
       p.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.category?.toLowerCase().includes(searchTerm.toLowerCase())
+      p.category?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      getProductSubcategory(p).toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   // Delete product handler
@@ -141,9 +143,14 @@ export const AdminProductsTable = ({ products = [], loading, onRefresh }) => {
 
                     {/* Category */}
                     <td className="py-3 px-4">
-                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
-                        {product.category}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
+                          {product.category}
+                        </span>
+                        <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+                          {getProductSubcategory(product)}
+                        </span>
+                      </div>
                     </td>
 
                     {/* Price */}

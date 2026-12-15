@@ -14,10 +14,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import API from '../services/api';
+import { ELECTRONICS_SUBCATEGORIES, getProductSubcategory } from '../utils/categories';
 
 const EMPTY_FORM = {
   name: '',
   category: 'Electronics',
+  subcategory: 'Mobile',
   price: '',
   stock: '',
   description: '',
@@ -41,6 +43,7 @@ export const AddProductModal = ({ isOpen, onClose, onProductAdded, productToEdit
       setFormData({
         name: productToEdit.name || '',
         category: productToEdit.category || 'Electronics',
+        subcategory: getProductSubcategory(productToEdit),
         price: productToEdit.price !== undefined ? String(productToEdit.price) : '',
         stock: productToEdit.stock !== undefined ? String(productToEdit.stock) : '',
         description: productToEdit.description || '',
@@ -72,7 +75,7 @@ export const AddProductModal = ({ isOpen, onClose, onProductAdded, productToEdit
 
       const { data } = await API.post('/ai/generate-description', {
         name: formData.name.trim(),
-        category: formData.category || 'Electronics',
+        category: `Electronics (${formData.subcategory || 'Mobile'})`,
         keywords: formData.description.trim(),
       });
 
@@ -149,6 +152,7 @@ export const AddProductModal = ({ isOpen, onClose, onProductAdded, productToEdit
     const payload = {
       name: formData.name.trim(),
       category: 'Electronics',
+      subcategory: formData.subcategory || 'Mobile',
       price: Number(formData.price),
       stock: Number(formData.stock),
       description: formData.description.trim(),
@@ -290,17 +294,23 @@ export const AddProductModal = ({ isOpen, onClose, onProductAdded, productToEdit
             </div>
           </div>
 
-          {/* Category & Price & Stock (3 Columns) */}
+          {/* Sub-Category & Price & Stock (3 Columns) */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">Category</label>
+              <label className="font-semibold text-slate-700 block mb-1">
+                Electronics Type
+              </label>
               <select
-                name="category"
-                value={formData.category}
+                name="subcategory"
+                value={formData.subcategory}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-indigo-600 focus:outline-hidden text-slate-900 bg-slate-50 font-semibold"
+                className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-indigo-600 focus:outline-hidden text-slate-900 bg-slate-50 font-semibold cursor-pointer"
               >
-                <option value="Electronics">Electronics</option>
+                {ELECTRONICS_SUBCATEGORIES.map((sub) => (
+                  <option key={sub} value={sub}>
+                    {sub}
+                  </option>
+                ))}
               </select>
             </div>
 

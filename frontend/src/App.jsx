@@ -5,6 +5,7 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import { Sparkles } from 'lucide-react';
 import { store } from './redux/store';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import Navbar from './components/Navbar';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
@@ -25,8 +26,9 @@ function App() {
 
   return (
     <Provider store={store}>
-      <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
-        <AuthProvider>
+      <ThemeProvider>
+        <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
+          <AuthProvider>
           <Router>
             <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col font-sans selection:bg-slate-900 selection:text-white relative">
               <Navbar
@@ -75,8 +77,9 @@ function App() {
               <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
             </div>
           </Router>
-        </AuthProvider>
-      </GoogleOAuthProvider>
+          </AuthProvider>
+        </GoogleOAuthProvider>
+      </ThemeProvider>
     </Provider>
   );
 }

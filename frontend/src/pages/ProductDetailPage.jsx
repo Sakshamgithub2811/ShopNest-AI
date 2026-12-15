@@ -20,6 +20,7 @@ import {
 import API from '../services/api';
 import RatingBadge from '../components/RatingBadge';
 import ProductSpecs from '../components/ProductSpecs';
+import { getProductSubcategory } from '../utils/categories';
 import { addToCart } from '../redux/cartSlice';
 import { useAuth } from '../hooks/useAuth';
 
@@ -221,6 +222,8 @@ export const ProductDetailPage = ({ onOpenCart }) => {
           <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
           <span className="capitalize">{product.category}</span>
           <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+          <span>{getProductSubcategory(product)}</span>
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
           <span className="text-slate-900 font-semibold truncate max-w-xs sm:max-w-md">
             {product.name}
           </span>
@@ -236,7 +239,7 @@ export const ProductDetailPage = ({ onOpenCart }) => {
             <div className="lg:col-span-5 flex flex-col justify-between">
               <div>
                 {/* Image Frame */}
-                <div className="relative aspect-square w-full rounded-2xl bg-slate-50 border border-slate-100/90 overflow-hidden flex items-center justify-center p-8 group">
+                <div className="product-photo-frame relative aspect-square w-full rounded-2xl bg-slate-50 border border-slate-100/90 overflow-hidden flex items-center justify-center p-8 group">
                   <img
                     src={product.image_url}
                     alt={product.name}
@@ -244,7 +247,7 @@ export const ProductDetailPage = ({ onOpenCart }) => {
                   />
                   {/* Category Pill Tag */}
                   <span className="absolute top-4 left-4 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/95 backdrop-blur-xs text-slate-800 border border-slate-200 shadow-2xs">
-                    {product.category}
+                    {product.category} • {getProductSubcategory(product)}
                   </span>
 
                   {/* Stock Status Pill */}

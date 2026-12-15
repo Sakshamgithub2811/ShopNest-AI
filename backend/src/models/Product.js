@@ -27,6 +27,14 @@ const productSchema = new mongoose.Schema(
       default: 'Electronics',
       index: true, // Indexing se category-wise search bohot fast ho jaati hai
     },
+    subcategory: {
+      type: String,
+      enum: {
+        values: ['Laptop', 'Mobile', 'TV', 'Audio'],
+        message: 'Sub-category must be Laptop, Mobile, TV, or Audio',
+      },
+      index: true,
+    },
     price: {
       type: Number,
       required: [true, 'Please enter product price'],

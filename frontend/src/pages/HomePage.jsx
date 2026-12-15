@@ -1,11 +1,33 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Loader2, Search, ChevronLeft, ChevronRight, ArrowUpDown, Cpu, Sparkles, X } from 'lucide-react';
+import {
+  Loader2,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpDown,
+  Cpu,
+  Sparkles,
+  X,
+  Laptop,
+  Smartphone,
+  Tv,
+  Headphones,
+} from 'lucide-react';
 import API from '../services/api';
 import HeroBanner from '../components/HeroBanner';
 import ProductCard from '../components/ProductCard';
 
+const CATEGORY_TABS = [
+  { label: 'All Electronics', value: '', icon: Cpu },
+  { label: 'Laptop', value: 'Laptop', icon: Laptop },
+  { label: 'Mobile', value: 'Mobile', icon: Smartphone },
+  { label: 'TV', value: 'TV', icon: Tv },
+  { label: 'Audio', value: 'Audio', icon: Headphones },
+];
+
 export const HomePage = ({ onOpenCart }) => {
   const [products, setProducts] = useState([]);
+  const [selectedSubcategory, setSelectedSubcategory] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [aiMode, setAiMode] = useState(false);
@@ -39,7 +61,11 @@ export const HomePage = ({ onOpenCart }) => {
 
         // AI Smart Search Path
         if (aiMode && trimmed.length >= 2) {
-          const res = await API.get(`/ai/smart-search?query=${encodeURIComponent(trimmed)}`);
+          const aiParams = new URLSearchParams({ query: trimmed });
+          if (selectedSubcategory) {
+            aiParams.append('subcategory', selectedSubcategory);
+          }
+          const res = await API.get(`/ai/smart-search?${aiParams.toString()}`);
           if (ignore) return;
           const aiProducts = res.data?.products || [];
           setProducts(aiProducts);
@@ -57,6 +83,9 @@ export const HomePage = ({ onOpenCart }) => {
           category: 'Electronics',
         });
 
+        if (selectedSubcategory) {
+          params.append('subcategory', selectedSubcategory);
+        }
         if (trimmed) {
           params.append('keyword', trimmed);
         }
@@ -86,7 +115,7 @@ export const HomePage = ({ onOpenCart }) => {
     return () => {
       ignore = true;
     };
-  }, [page, debouncedSearch, sortBy, aiMode, aiTriggerCount]);
+  }, [page, debouncedSearch, sortBy, aiMode, aiTriggerCount, selectedSubcategory]);
 
   // Apply client-side sorting when viewing AI Smart Search results
   const displayedProducts = useMemo(() => {
@@ -124,10 +153,10 @@ export const HomePage = ({ onOpenCart }) => {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1 block">
-              Electronics Catalog ({totalProducts} Items)
+              {selectedSubcategory ? `Electronics • ${selectedSubcategory}` : 'Electronics Catalog'} ({totalProducts} Items)
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              Featured Electronics
+              {selectedSubcategory ? `${selectedSubcategory} Collection` : 'Featured Electronics'}
             </h2>
           </div>
 
@@ -204,6 +233,32 @@ export const HomePage = ({ onOpenCart }) => {
               <span>Electronics Only</span>
             </span>
           </div>
+        </div>
+
+        {/* Electronics Sub-Category Filter Tabs (All / Laptop / Mobile / TV) */}
+        <div className="flex flex-wrap items-center gap-2 mb-6">
+          {CATEGORY_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const active = selectedSubcategory === tab.value;
+            return (
+              <button
+                key={tab.label}
+                type="button"
+                onClick={() => {
+                  setSelectedSubcategory(tab.value);
+                  setPage(1);
+                }}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                  active
+                    ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'
+                }`}
+              >
+                <Icon className={`w-3.5 h-3.5 ${active ? 'text-indigo-400' : 'text-slate-400'}`} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* AI Search Intent Banner */}
