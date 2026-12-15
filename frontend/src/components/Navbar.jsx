@@ -147,19 +147,19 @@ export const Navbar = ({
 
   return (
     <header className="sticky top-0 z-50 w-full backdrop-blur-md bg-white/85 border-b border-slate-200/80 transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-2 shrink-0 group">
           <img
             src="/logo-mark.png"
             alt="ShopNest Electronics"
-            className="w-9 h-9 object-contain shrink-0"
+            className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
           />
           <div className="flex flex-col">
-            <span className="text-base font-extrabold tracking-tight text-slate-900 leading-tight">
+            <span className="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-tight">
               <span className="text-[#f97316]">Shop</span>Nest
             </span>
-            <span className="text-[10px] font-medium text-slate-500 tracking-widest uppercase leading-none">
+            <span className="text-[9px] sm:text-[10px] font-medium text-slate-500 tracking-widest uppercase leading-none">
               Electronics
             </span>
           </div>
@@ -195,7 +195,7 @@ export const Navbar = ({
         </nav>
 
         {/* Right Section: Theme Toggle + Guest/Logged-in Account Controls */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {/* Dark / Light Mode Toggle */}
           <button
             type="button"
@@ -376,16 +376,16 @@ export const Navbar = ({
                 </span>
               </button>
 
-              <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
+              <div className="flex items-center gap-1 sm:gap-2 pl-1.5 sm:pl-2 border-l border-slate-200 shrink-0">
                 <Link
                   to="/login"
-                  className="px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors"
+                  className="px-2 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors whitespace-nowrap"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="px-3.5 py-1.5 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                  className="px-2.5 sm:px-3.5 py-1.5 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Sign Up
                 </Link>

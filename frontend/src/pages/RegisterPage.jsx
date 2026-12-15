@@ -49,7 +49,8 @@ export const RegisterPage = () => {
         name: responseData.name,
         email: responseData.email,
         role: responseData.role,
-        phone: responseData.phone,
+        phone: responseData.phone || '',
+        avatar: responseData.avatar || '',
       };
 
       setUser(receivedUser);
@@ -84,7 +85,8 @@ export const RegisterPage = () => {
         name: responseData.name,
         email: responseData.email,
         role: responseData.role,
-        phone: responseData.phone,
+        phone: responseData.phone || '',
+        avatar: responseData.avatar || '',
       };
 
       setUser(receivedUser);

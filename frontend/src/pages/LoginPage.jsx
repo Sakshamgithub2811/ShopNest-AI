@@ -38,7 +38,8 @@ export const LoginPage = () => {
         name: responseData.name,
         email: responseData.email,
         role: responseData.role,
-        phone: responseData.phone,
+        phone: responseData.phone || '',
+        avatar: responseData.avatar || '',
       };
 
       setUser(receivedUser);
@@ -77,7 +78,8 @@ export const LoginPage = () => {
         name: responseData.name,
         email: responseData.email,
         role: responseData.role,
-        phone: responseData.phone,
+        phone: responseData.phone || '',
+        avatar: responseData.avatar || '',
       };
 
       setUser(receivedUser);

@@ -66,14 +66,14 @@ export const AdminOrdersTable = ({ orders = [], loading, onRefresh }) => {
       {/* FILTER BAR */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 text-xs">
-          <span className="font-bold text-slate-400 uppercase tracking-wider text-[10px] mr-1">
+          <span className="font-bold text-slate-400 uppercase tracking-wider text-[10px] mr-1 shrink-0 whitespace-nowrap">
             Filter Status:
           </span>
           {['all', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map((st) => (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                 statusFilter === st
                   ? 'bg-slate-900 text-white shadow-xs'
                   : 'bg-slate-100 hover:bg-slate-200 text-slate-600'

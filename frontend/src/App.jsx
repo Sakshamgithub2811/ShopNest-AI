@@ -81,11 +81,13 @@ function App() {
               {/* Floating Shopping Assistant Button */}
               <button
                 onClick={() => setIsAiOpen(true)}
-                className="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-lg border border-slate-700/80 transition-colors cursor-pointer"
+                className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-[11px] sm:text-xs shadow-lg border border-slate-700/80 transition-colors cursor-pointer"
                 title="Open Shopping Assistant"
+                aria-label="Open Shopping Assistant"
               >
-                <BotMessageSquare className="w-4 h-4" />
-                <span>Shopping Help</span>
+                <BotMessageSquare className="w-4 h-4 shrink-0" />
+                <span className="sm:hidden">AI Help</span>
+                <span className="hidden sm:inline">Shopping Help</span>
               </button>
 
               {/* Global Slide-Over AI Chat Drawer */}

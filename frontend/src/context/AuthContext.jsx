@@ -20,6 +20,50 @@ export const AuthProvider = ({ children }) => {
 
   const isAdmin = user?.role === 'admin';
 
+  // Sync latest profile fields (including avatar & phone) on mount/token change
+  useEffect(() => {
+    if (!token) return;
+    let ignore = false;
+
+    const syncSessionProfile = async () => {
+      try {
+        const { data } = await API.get('/auth/profile');
+        if (ignore || !data.success || !data.data) return;
+        const profile = data.data;
+        const syncedUser = {
+          _id: profile._id,
+          name: profile.name,
+          email: profile.email,
+          role: profile.role,
+          phone: profile.phone || '',
+          avatar: profile.avatar || '',
+        };
+        setUser((prev) => {
+          if (
+            prev &&
+            prev._id === syncedUser._id &&
+            prev.name === syncedUser.name &&
+            prev.email === syncedUser.email &&
+            prev.role === syncedUser.role &&
+            (prev.phone || '') === syncedUser.phone &&
+            (prev.avatar || '') === syncedUser.avatar
+          ) {
+            return prev;
+          }
+          localStorage.setItem('userInfo', JSON.stringify(syncedUser));
+          return syncedUser;
+        });
+      } catch {
+        // Ignore profile sync error; api interceptor handles 401
+      }
+    };
+
+    syncSessionProfile();
+    return () => {
+      ignore = true;
+    };
+  }, [token]);
+
   // Fetch customer's wishlist IDs on login/session load
   useEffect(() => {
     let ignore = false;

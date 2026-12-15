@@ -253,7 +253,7 @@ export const MyOrdersPage = () => {
                         <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
                           Order ID
                         </span>
-                        <h4 className="text-sm font-bold text-slate-900 font-mono">
+                        <h4 className="text-xs sm:text-sm font-bold text-slate-900 font-mono break-all">
                           #{order._id}
                         </h4>
                       </div>

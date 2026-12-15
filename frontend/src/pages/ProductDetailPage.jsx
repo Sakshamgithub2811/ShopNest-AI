@@ -198,7 +198,7 @@ export const ProductDetailPage = ({ onOpenCart }) => {
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 selection:bg-slate-900 selection:text-white pb-16">
       {/* Toast Notification */}
       {addedToast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl border border-slate-800 animate-in fade-in slide-in-from-bottom-5">
+        <div className="fixed bottom-16 sm:bottom-20 right-4 sm:right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl border border-slate-800 animate-in fade-in slide-in-from-bottom-5 max-w-[calc(100vw-2rem)]">
           <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center shrink-0">
             <Check className="w-3 h-3 text-white" />
           </div>
@@ -208,7 +208,7 @@ export const ProductDetailPage = ({ onOpenCart }) => {
 
       {/* Breadcrumb Navigation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-        <nav className="flex items-center gap-2 text-xs font-medium text-slate-500">
+        <nav className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-medium text-slate-500">
           <Link to="/" className="hover:text-slate-900 transition-colors">
             Store
           </Link>
@@ -261,21 +261,27 @@ export const ProductDetailPage = ({ onOpenCart }) => {
               </div>
 
               {/* 3 Apple/D2C Trust Guarantees */}
-              <div className="grid grid-cols-3 gap-3 mt-6 pt-6 border-t border-slate-100">
-                <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/60 text-center">
-                  <Truck className="w-4 h-4 text-indigo-600 mx-auto mb-1.5" />
-                  <span className="block text-[11px] font-bold text-slate-900">Free Express</span>
-                  <span className="block text-[10px] text-slate-500">2-3 Business Days</span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mt-6 pt-6 border-t border-slate-100">
+                <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/60 flex sm:block items-center gap-3 text-left sm:text-center">
+                  <Truck className="w-4 h-4 text-indigo-600 shrink-0 sm:mx-auto sm:mb-1.5" />
+                  <div>
+                    <span className="block text-[11px] font-bold text-slate-900">Free Express</span>
+                    <span className="block text-[10px] text-slate-500">2-3 Business Days</span>
+                  </div>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/60 text-center">
-                  <RotateCcw className="w-4 h-4 text-indigo-600 mx-auto mb-1.5" />
-                  <span className="block text-[11px] font-bold text-slate-900">7-Day Return</span>
-                  <span className="block text-[10px] text-slate-500">No Questions Asked</span>
+                <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/60 flex sm:block items-center gap-3 text-left sm:text-center">
+                  <RotateCcw className="w-4 h-4 text-indigo-600 shrink-0 sm:mx-auto sm:mb-1.5" />
+                  <div>
+                    <span className="block text-[11px] font-bold text-slate-900">7-Day Return</span>
+                    <span className="block text-[10px] text-slate-500">No Questions Asked</span>
+                  </div>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/60 text-center">
-                  <ShieldCheck className="w-4 h-4 text-indigo-600 mx-auto mb-1.5" />
-                  <span className="block text-[11px] font-bold text-slate-900">1 Year Brand</span>
-                  <span className="block text-[10px] text-slate-500">Official Warranty</span>
+                <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/60 flex sm:block items-center gap-3 text-left sm:text-center">
+                  <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0 sm:mx-auto sm:mb-1.5" />
+                  <div>
+                    <span className="block text-[11px] font-bold text-slate-900">1 Year Brand</span>
+                    <span className="block text-[10px] text-slate-500">Official Warranty</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -284,8 +290,8 @@ export const ProductDetailPage = ({ onOpenCart }) => {
             <div className="lg:col-span-7 flex flex-col justify-between">
               <div>
                 {/* Rating, Review Counter & Save Device Toggle */}
-                <div className="flex items-center justify-between gap-3 mb-3">
-                  <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 mb-3">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     <RatingBadge rating={product.rating} />
                     <span className="text-xs text-slate-500 font-medium">
                       Based on {product.numReviews || 0} verified customer reviews
@@ -431,7 +437,7 @@ export const ProductDetailPage = ({ onOpenCart }) => {
 
         {/* Customer Reviews Section */}
         <div className="mt-12 bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-10 shadow-xs">
-          <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-8 pb-4 border-b border-slate-100">
             <div>
               <h3 className="text-lg font-bold text-slate-900">Customer Ratings & Reviews</h3>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -450,7 +456,7 @@ export const ProductDetailPage = ({ onOpenCart }) => {
 
           {/* AI Review Summary Box */}
           <div className="mb-6 p-5 rounded-xl bg-slate-50/80 border border-slate-200/80">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
               <div className="flex items-center gap-2 text-slate-800 font-bold text-xs uppercase tracking-wider">
                 <FileText className="w-4 h-4 text-slate-600" />
                 <span>Customer Review Summary</span>

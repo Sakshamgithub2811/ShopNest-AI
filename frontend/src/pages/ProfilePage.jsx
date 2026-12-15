@@ -58,6 +58,29 @@ export const ProfilePage = () => {
         const { data } = await API.get('/auth/profile');
         if (data.success && data.data) {
           const profile = data.data;
+          const syncedUser = {
+            _id: profile._id,
+            name: profile.name,
+            email: profile.email,
+            role: profile.role,
+            phone: profile.phone || '',
+            avatar: profile.avatar || '',
+          };
+          setUser((prev) => {
+            if (
+              prev &&
+              prev._id === syncedUser._id &&
+              prev.name === syncedUser.name &&
+              prev.email === syncedUser.email &&
+              prev.role === syncedUser.role &&
+              (prev.phone || '') === syncedUser.phone &&
+              (prev.avatar || '') === syncedUser.avatar
+            ) {
+              return prev;
+            }
+            localStorage.setItem('userInfo', JSON.stringify(syncedUser));
+            return syncedUser;
+          });
           setFormData((prev) => ({
             ...prev,
             name: profile.name || '',
