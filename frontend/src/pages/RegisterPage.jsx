@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, Sparkles, CheckCircle2 } from 'lucide-react';
+import { User, Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { GoogleLogin } from '@react-oauth/google';
 import API from '../services/api';
 import { useAuth } from '../hooks/useAuth';
@@ -110,38 +110,36 @@ export const RegisterPage = () => {
   return (
     <div className="min-h-[calc(100vh-64px)] bg-[#f8fafc] flex items-center justify-center p-4 py-8 selection:bg-slate-900 selection:text-white">
       <div className="w-full max-w-3xl bg-white rounded-2xl border border-slate-200/80 shadow-xl overflow-hidden flex flex-col md:flex-row min-h-[580px]">
-        {/* Left ShopNest Slate-900 Panel */}
-        <div className="w-full md:w-2/5 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
-          {/* Subtle Ambient Glows */}
-          <div className="absolute -top-16 -left-16 w-44 h-44 bg-indigo-500/15 rounded-full blur-2xl pointer-events-none" />
-          <div className="absolute -bottom-16 -right-16 w-44 h-44 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="relative z-10">
+        {/* Left Theme-Matched ShopNest Brand Panel */}
+        <div className="w-full md:w-2/5 bg-slate-50 border-b md:border-b-0 md:border-r border-slate-200/80 p-8 md:p-10 flex flex-col justify-between">
+          <div>
             {/* Pill Badge */}
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-indigo-300 text-[11px] font-medium tracking-wide uppercase mb-6">
-              <Sparkles className="w-3 h-3 text-indigo-400" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200/80 text-slate-700 text-[11px] font-semibold tracking-wide uppercase mb-6 shadow-2xs">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#f97316]" />
               <span>Join ShopNest</span>
             </div>
 
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white leading-tight">
-              Looks like you're new here!
+            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900 leading-tight">
+              Looks like you&apos;re new here!
             </h2>
-            <p className="text-xs md:text-sm text-slate-300 mt-3 leading-relaxed font-normal">
+            <p className="text-xs md:text-sm text-slate-600 mt-3 leading-relaxed font-normal">
               Sign up with your email to unlock curated tech gear, fast delivery, and smart setups.
             </p>
           </div>
 
-          {/* Minimalist Tech Vector Illustration */}
-          <div className="hidden md:flex flex-col items-center justify-center mt-8 relative z-10">
-            <div className="w-28 h-28 rounded-2xl bg-gradient-to-tr from-white/5 to-indigo-500/20 border border-white/10 backdrop-blur-md flex items-center justify-center relative shadow-inner">
-              <div className="w-14 h-14 rounded-xl bg-slate-800/90 border border-indigo-500/30 flex items-center justify-center text-white shadow-lg">
-                <Sparkles className="w-7 h-7 text-indigo-400" />
-              </div>
-              <div className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-indigo-600 border-2 border-slate-900 flex items-center justify-center text-white shadow-md">
-                <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+          {/* Minimalist Brand Showcase */}
+          <div className="hidden md:flex flex-col items-center justify-center mt-8">
+            <div className="w-24 h-24 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-center relative shadow-xs">
+              <img
+                src="/logo-mark.png"
+                alt="ShopNest Electronics"
+                className="w-12 h-12 object-contain"
+              />
+              <div className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-emerald-600 border-2 border-white flex items-center justify-center text-white shadow-xs">
+                <CheckCircle2 className="w-3.5 h-3.5" />
               </div>
             </div>
-            <p className="text-[11px] text-slate-400 mt-4 tracking-widest uppercase font-medium">
+            <p className="text-[11px] text-slate-500 mt-4 tracking-widest uppercase font-semibold">
               Curated Smart Tech Gear
             </p>
           </div>
@@ -265,9 +263,9 @@ export const RegisterPage = () => {
 
               {/* Terms of Use */}
               <p className="text-[11px] text-slate-500 leading-normal pt-0.5">
-                By continuing, you agree to ShopNest's{' '}
-                <span className="text-indigo-600 font-medium cursor-pointer hover:underline">Terms of Use</span> and{' '}
-                <span className="text-indigo-600 font-medium cursor-pointer hover:underline">Privacy Policy</span>.
+                By continuing, you agree to ShopNest&apos;s{' '}
+                <span className="text-slate-900 font-semibold cursor-pointer hover:underline">Terms of Use</span> and{' '}
+                <span className="text-slate-900 font-semibold cursor-pointer hover:underline">Privacy Policy</span>.
               </p>
 
               {/* Primary CTA Button (ShopNest Slate-900) */}
@@ -319,7 +317,7 @@ export const RegisterPage = () => {
               Already have an account?{' '}
               <Link
                 to="/login"
-                className="font-semibold text-indigo-600 hover:text-indigo-700 hover:underline underline-offset-4"
+                className="font-semibold text-slate-900 hover:underline underline-offset-4"
               >
                 Sign in
               </Link>
