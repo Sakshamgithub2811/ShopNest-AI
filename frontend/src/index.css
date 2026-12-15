@@ -88,6 +88,26 @@ html:not(.dark) .border-slate-300\/80 {
   border-color: #e5e1d8;
 }
 
+html:not(.dark) .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e5e1d8;
+}
+
+/* Highlight borders only on hover or finger touch/focus */
+html:not(.dark) .hover\:border-slate-300:hover,
+html:not(.dark) .hover\:border-slate-300:active,
+html:not(.dark) .hover\:border-slate-200:hover,
+html:not(.dark) .hover\:border-slate-200:active,
+html:not(.dark) .group.border:hover,
+html:not(.dark) .group.border:active,
+html:not(.dark) button[class*='border-slate']:hover,
+html:not(.dark) button[class*='border-slate']:active,
+html:not(.dark) a[class*='border-slate']:hover,
+html:not(.dark) a[class*='border-slate']:active,
+html:not(.dark) label[class*='border-slate']:hover,
+html:not(.dark) label[class*='border-slate']:active {
+  border-color: #a8a090;
+}
+
 html:not(.dark) .bg-slate-900.text-white {
   background-color: #1c1917;
   color: #faf9f5;
@@ -108,6 +128,15 @@ html:not(.dark) textarea {
   background-color: #fcfbf8;
   border-color: #e2ded3;
   color: #1c1917;
+}
+
+html:not(.dark) input:hover,
+html:not(.dark) select:hover,
+html:not(.dark) textarea:hover,
+html:not(.dark) input:focus,
+html:not(.dark) select:focus,
+html:not(.dark) textarea:focus {
+  border-color: #a8a090;
 }
 
 html:not(.dark)::-webkit-scrollbar-track,
@@ -191,7 +220,7 @@ html.dark .hover\:text-slate-700:hover {
   color: #f4f4f5;
 }
 
-/* Crisp Aceternity hairline borders */
+/* Crisp Aceternity hairline borders (highlight only on hover / touch) */
 html.dark .border-slate-100,
 html.dark .border-slate-100\/80,
 html.dark .border-slate-100\/90,
@@ -203,6 +232,21 @@ html.dark .border-slate-200\/60,
 html.dark .border-slate-300,
 html.dark .border-slate-300\/80 {
   border-color: rgba(255, 255, 255, 0.08);
+}
+
+html.dark .hover\:border-slate-300:hover,
+html.dark .hover\:border-slate-300:active,
+html.dark .hover\:border-slate-200:hover,
+html.dark .hover\:border-slate-200:active,
+html.dark .group.border:hover,
+html.dark .group.border:active,
+html.dark button[class*='border-slate']:hover,
+html.dark button[class*='border-slate']:active,
+html.dark a[class*='border-slate']:hover,
+html.dark a[class*='border-slate']:active,
+html.dark label[class*='border-slate']:hover,
+html.dark label[class*='border-slate']:active {
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
 html.dark .border-slate-900 {
@@ -316,6 +360,9 @@ html.dark textarea {
   border-color: rgba(255, 255, 255, 0.12);
 }
 
+html.dark input:hover,
+html.dark select:hover,
+html.dark textarea:hover,
 html.dark input:focus,
 html.dark select:focus,
 html.dark textarea:focus {
