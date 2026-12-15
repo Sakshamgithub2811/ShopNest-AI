@@ -27,7 +27,7 @@ import API from '../services/api';
 export const CartDrawer = ({ isOpen, onClose }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, setUser } = useAuth();
 
   // 'cart' | 'address'
   const [step, setStep] = useState('cart');
@@ -179,6 +179,14 @@ export const CartDrawer = ({ isOpen, onClose }) => {
               };
 
               const savedOrderRes = await API.post('/orders', orderPayload);
+
+              // Agar customer ke profile me phone saved nahi tha, toh local AuthContext & localStorage me bhi sync karo
+              const trimmedPhone = shippingAddress?.phone?.trim();
+              if (user && !user.phone && trimmedPhone) {
+                const updatedUser = { ...user, phone: trimmedPhone };
+                setUser(updatedUser);
+                localStorage.setItem('userInfo', JSON.stringify(updatedUser));
+              }
 
               // Redux Cart empty karo
               dispatch(clearCart());

@@ -64,19 +64,23 @@ export const Navbar = ({ onOpenAiChat, onOpenCart }) => {
           {/* User Auth Display */}
           {user ? (
             <div className="flex items-center gap-3 pl-2 border-l border-slate-200">
-              <div className="hidden sm:flex flex-col text-right">
+              <Link
+                to="/profile"
+                className="flex flex-col text-right px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors"
+                title="View & Edit Profile"
+              >
                 <span className="text-xs font-semibold text-slate-900 flex items-center gap-1 justify-end">
                   <User className="w-3.5 h-3.5 text-slate-500" />
-                  {user.name?.split(' ')[0]}
+                  <span className="hidden sm:inline">{user.name?.split(' ')[0]}</span>
                 </span>
                 {isAdmin ? (
-                  <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider flex items-center gap-0.5 justify-end">
+                  <span className="hidden sm:flex text-[10px] font-bold text-indigo-600 uppercase tracking-wider items-center gap-0.5 justify-end">
                     <ShieldCheck className="w-2.5 h-2.5" /> Admin
                   </span>
                 ) : (
-                  <span className="text-[10px] text-slate-400">Customer</span>
+                  <span className="hidden sm:block text-[10px] text-slate-400">Customer</span>
                 )}
-              </div>
+              </Link>
 
               {isAdmin && (
                 <Link

@@ -60,7 +60,7 @@ export const HomePage = ({ onOpenCart }) => {
   }, [page, debouncedSearch, sortBy]);
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 pb-20 selection:bg-slate-900 selection:text-white">
+    <div className="min-h-screen bg-[#f8fafc] text-slate-900 pb-6 selection:bg-slate-900 selection:text-white">
       {/* 1. Hero Showcase Banner */}
       <HeroBanner />
 
@@ -190,11 +190,6 @@ export const HomePage = ({ onOpenCart }) => {
           </>
         )}
       </section>
-
-      {/* Footer */}
-      <footer className="mt-20 border-t border-slate-200/80 pt-10 text-center text-xs text-slate-400">
-        <p>ShopNest • Curated Electronics Store • Powered by Gemini AI</p>
-      </footer>
     </div>
   );
 };

@@ -11,10 +11,12 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import MyOrdersPage from './pages/MyOrdersPage';
+import ProfilePage from './pages/ProfilePage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminRoute from './components/AdminRoute';
 import AiChatDrawer from './components/AiChatDrawer';
 import CartDrawer from './components/CartDrawer';
+import Footer from './components/Footer';
 
 function App() {
   const [isAiOpen, setIsAiOpen] = useState(false);
@@ -35,6 +37,7 @@ function App() {
                   <Route path="/" element={<HomePage onOpenCart={() => setIsCartOpen(true)} />} />
                   <Route path="/product/:id" element={<ProductDetailPage onOpenCart={() => setIsCartOpen(true)} />} />
                   <Route path="/orders" element={<MyOrdersPage onOpenCart={() => setIsCartOpen(true)} />} />
+                  <Route path="/profile" element={<ProfilePage />} />
                   <Route
                     path="/admin"
                     element={
@@ -47,6 +50,9 @@ function App() {
                   <Route path="/register" element={<RegisterPage />} />
                 </Routes>
               </main>
+
+              {/* Global Descriptive Storefront Footer */}
+              <Footer onOpenAiChat={() => setIsAiOpen(true)} />
 
               {/* Floating NestAI Assistant Trigger Button */}
               <button

@@ -1,6 +1,7 @@
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import Cart from '../models/Cart.js';
+import User from '../models/User.js';
 
 // @desc    Create new order
 // @route   POST /api/orders
@@ -61,6 +62,15 @@ export const createOrder = async (req, res) => {
     });
 
     const createdOrder = await order.save();
+
+    // Agar customer ki profile me phone number saved nahi hai, toh order ka phone profile me save kar do
+    if (shippingAddress?.phone && String(shippingAddress.phone).trim()) {
+      const currentUser = await User.findById(req.user._id);
+      if (currentUser && !currentUser.phone) {
+        currentUser.phone = String(shippingAddress.phone).trim();
+        await currentUser.save();
+      }
+    }
 
     // 4. Order place hote hi User ka Cart automatically khali kar do!
     await Cart.findOneAndUpdate({ user: req.user._id }, { items: [] });

@@ -11,6 +11,7 @@ import {
   Plus,
   Pencil,
   Save,
+  Sparkles,
 } from 'lucide-react';
 import API from '../services/api';
 
@@ -29,6 +30,7 @@ export const AddProductModal = ({ isOpen, onClose, onProductAdded, productToEdit
   const [formData, setFormData] = useState(EMPTY_FORM);
 
   const [uploading, setUploading] = useState(false);
+  const [generatingAI, setGeneratingAI] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -55,6 +57,40 @@ export const AddProductModal = ({ isOpen, onClose, onProductAdded, productToEdit
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
     setError('');
+  };
+
+  // ✨ Generate Product Description via Gemini AI (POST /api/ai/generate-description)
+  const handleGenerateDescription = async () => {
+    if (!formData.name.trim()) {
+      setError('Please enter Product Title first so Gemini AI can generate a description.');
+      return;
+    }
+
+    try {
+      setGeneratingAI(true);
+      setError('');
+
+      const { data } = await API.post('/ai/generate-description', {
+        name: formData.name.trim(),
+        category: formData.category || 'Electronics',
+        keywords: formData.description.trim(),
+      });
+
+      if (data.success && data.data) {
+        const { description, features = [] } = data.data;
+        const formattedText =
+          features.length > 0
+            ? `${description}\n\nKey Highlights:\n${features.map((f) => `• ${f}`).join('\n')}`
+            : description;
+
+        setFormData((prev) => ({ ...prev, description: formattedText || prev.description }));
+      }
+    } catch (err) {
+      console.error('AI description generation failed:', err);
+      setError(err.response?.data?.message || 'Failed to generate description with Gemini AI.');
+    } finally {
+      setGeneratingAI(false);
+    }
   };
 
   // Direct Cloudinary Stream Upload
@@ -302,13 +338,34 @@ export const AddProductModal = ({ isOpen, onClose, onProductAdded, productToEdit
 
           {/* Description */}
           <div>
-            <label className="font-semibold text-slate-700 block mb-1">Description & Specs</label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="font-semibold text-slate-700">Description &amp; Specs</label>
+              <button
+                type="button"
+                onClick={handleGenerateDescription}
+                disabled={generatingAI}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-indigo-700 font-bold text-[11px] transition-all cursor-pointer disabled:opacity-50"
+                title="Generate description from Product Title (and any rough keywords typed below)"
+              >
+                {generatingAI ? (
+                  <>
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                    <span>Generating...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-3 h-3 text-indigo-600" />
+                    <span>Generate with Gemini AI</span>
+                  </>
+                )}
+              </button>
+            </div>
             <textarea
               name="description"
-              rows="3"
+              rows="5"
               value={formData.description}
               onChange={handleChange}
-              placeholder="Hi-Res Audio with LHDC 5.0, Custom 11.6mm driver, 36 hours total battery life, Personalized ANC."
+              placeholder="Hi-Res Audio with LHDC 5.0, Custom 11.6mm driver... (Tip: Type rough keywords & click 'Generate with Gemini AI')"
               className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-indigo-600 focus:outline-hidden text-slate-900 leading-relaxed"
             />
           </div>
@@ -324,7 +381,7 @@ export const AddProductModal = ({ isOpen, onClose, onProductAdded, productToEdit
             </button>
             <button
               type="submit"
-              disabled={submitting || uploading}
+              disabled={submitting || uploading || generatingAI}
               className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-semibold flex items-center gap-2 transition-all shadow-xs cursor-pointer"
             >
               {submitting ? (
