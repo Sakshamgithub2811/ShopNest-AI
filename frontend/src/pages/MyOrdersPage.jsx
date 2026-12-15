@@ -13,10 +13,12 @@ import {
   ShoppingBag,
   CreditCard,
   Phone,
+  FileText,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import API from '../services/api';
 import OrderTimeline from '../components/OrderTimeline';
+import { downloadGstInvoice } from '../utils/invoiceGenerator';
 
 export const MyOrdersPage = ({ onOpenCart }) => {
   const { user, isAdmin } = useAuth();
@@ -216,12 +218,21 @@ export const MyOrdersPage = ({ onOpenCart }) => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 self-start md:self-auto">
+                    <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <ShieldCheck className="w-3 h-3 text-emerald-600" />
                         Razorpay Paid
                       </span>
                       {getStatusBadge(order.status)}
+                      <button
+                        type="button"
+                        onClick={() => downloadGstInvoice(order, user)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer shadow-2xs"
+                        title="Download or Print GST Tax Invoice"
+                      >
+                        <FileText className="w-3 h-3 text-indigo-300" />
+                        <span>GST Invoice</span>
+                      </button>
                     </div>
                   </div>
 

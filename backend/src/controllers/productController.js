@@ -1,5 +1,6 @@
 import Product from '../models/Product.js';
 import Review from '../models/Review.js';
+import { generateSpecsForProduct } from './aiController.js';
 
 // @desc    Fetch all products with Search, Filtering & Pagination
 // @route   GET /api/products
@@ -121,7 +122,17 @@ export const getTopProducts = async (req, res) => {
 // @access  Private/Admin
 export const createProduct = async (req, res) => {
   try {
-    const { name, price, description, image_url, public_id, category, stock } = req.body;
+    const { name, price, description, image_url, public_id, category, stock, specs } = req.body;
+
+    let resolvedSpecs = Array.isArray(specs) && specs.length > 0 ? specs : [];
+    if (resolvedSpecs.length === 0) {
+      const aiSpecs = await generateSpecsForProduct({
+        name,
+        description,
+        category: category || 'Electronics',
+      });
+      if (aiSpecs) resolvedSpecs = aiSpecs;
+    }
 
     const product = new Product({
       admin: req.user._id, // Logged in admin ki ID
@@ -132,6 +143,7 @@ export const createProduct = async (req, res) => {
       public_id: public_id || '',
       category: category || 'Electronics',
       stock,
+      specs: resolvedSpecs,
     });
 
     const createdProduct = await product.save();

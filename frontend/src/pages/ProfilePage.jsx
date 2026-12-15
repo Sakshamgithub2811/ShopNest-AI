@@ -78,7 +78,7 @@ export const ProfilePage = () => {
     };
 
     fetchProfile();
-  }, [user?._id, navigate]);
+  }, [user, navigate]);
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));

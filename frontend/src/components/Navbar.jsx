@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { ShoppingCart, User, ShieldCheck, Sparkles, Package } from 'lucide-react';
+import { ShoppingCart, User, ShieldCheck, Sparkles, Package, Heart } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import LogoutButton from './LogoutButton';
 
 export const Navbar = ({ onOpenAiChat, onOpenCart }) => {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, wishlistIds = [] } = useAuth();
   const totalQuantity = useSelector((state) => state.cart.totalQuantity);
 
   return (
@@ -88,6 +88,27 @@ export const Navbar = ({ onOpenAiChat, onOpenCart }) => {
                   className="hidden lg:inline-flex items-center px-2.5 py-1 text-xs font-semibold text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition-colors"
                 >
                   Admin
+                </Link>
+              )}
+
+              {/* Saved Devices / Wishlist Link (Customer only) */}
+              {!isAdmin && (
+                <Link
+                  to="/wishlist"
+                  className="relative inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 rounded-lg transition-colors"
+                  title="Saved Devices (Wishlist)"
+                >
+                  <Heart
+                    className={`w-3.5 h-3.5 ${
+                      wishlistIds.length > 0 ? 'text-rose-500 fill-rose-500' : 'text-slate-600'
+                    }`}
+                  />
+                  <span className="hidden sm:inline">Saved</span>
+                  {wishlistIds.length > 0 && (
+                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-rose-500 text-white">
+                      {wishlistIds.length}
+                    </span>
+                  )}
                 </Link>
               )}
 

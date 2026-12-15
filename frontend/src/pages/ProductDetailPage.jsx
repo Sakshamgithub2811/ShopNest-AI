@@ -15,6 +15,7 @@ import {
   ArrowLeft,
   Star,
   Sparkles,
+  Heart,
 } from 'lucide-react';
 import API from '../services/api';
 import RatingBadge from '../components/RatingBadge';
@@ -26,7 +27,7 @@ export const ProductDetailPage = ({ onOpenCart }) => {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isWishlisted, toggleWishlist } = useAuth();
 
   const [product, setProduct] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -286,12 +287,38 @@ export const ProductDetailPage = ({ onOpenCart }) => {
             {/* Right Column: Title, Pricing, Specs, CTAs (7 cols) */}
             <div className="lg:col-span-7 flex flex-col justify-between">
               <div>
-                {/* Rating & Review Counter */}
-                <div className="flex items-center gap-3 mb-3">
-                  <RatingBadge rating={product.rating} />
-                  <span className="text-xs text-slate-500 font-medium">
-                    Based on {product.numReviews || 0} verified customer reviews
-                  </span>
+                {/* Rating, Review Counter & Save Device Toggle */}
+                <div className="flex items-center justify-between gap-3 mb-3">
+                  <div className="flex items-center gap-3">
+                    <RatingBadge rating={product.rating} />
+                    <span className="text-xs text-slate-500 font-medium">
+                      Based on {product.numReviews || 0} verified customer reviews
+                    </span>
+                  </div>
+                  {!isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!user) {
+                          navigate(`/login?redirect=/product/${product._id}`);
+                          return;
+                        }
+                        toggleWishlist(product._id);
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                        isWishlisted?.(product._id)
+                          ? 'bg-rose-50 border-rose-200 text-rose-600'
+                          : 'bg-white border-slate-200 text-slate-600 hover:border-rose-200 hover:text-rose-500'
+                      }`}
+                    >
+                      <Heart
+                        className={`w-3.5 h-3.5 ${
+                          isWishlisted?.(product._id) ? 'fill-rose-500 text-rose-500' : ''
+                        }`}
+                      />
+                      <span>{isWishlisted?.(product._id) ? 'Saved' : 'Save Device'}</span>
+                    </button>
+                  )}
                 </div>
 
                 {/* Product Title */}
@@ -320,13 +347,18 @@ export const ProductDetailPage = ({ onOpenCart }) => {
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2">
                     Product Overview
                   </h4>
-                  <p className="text-sm text-slate-600 leading-relaxed font-normal">
+                  <p className="text-sm text-slate-600 leading-relaxed font-normal whitespace-pre-wrap">
                     {product.description}
                   </p>
                 </div>
 
                 {/* Technical Specifications Micro-Component */}
-                <ProductSpecs category={product.category} productName={product.name} />
+                <ProductSpecs
+                  productId={product._id}
+                  specs={product.specs}
+                  category={product.category}
+                  productName={product.name}
+                />
               </div>
 
               {/* Purchase Actions Container */}

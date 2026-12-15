@@ -4,6 +4,7 @@ import {
   summarizeReviews,
   generateProductDescription,
   smartSearch,
+  getOrGenerateProductSpecs,
 } from '../controllers/aiController.js';
 import { protect, admin } from '../middleware/authMiddleware.js';
 
@@ -20,5 +21,8 @@ router.post('/generate-description', protect, admin, generateProductDescription)
 
 // 4. Natural Language Smart Search
 router.get('/smart-search', smartSearch);
+
+// 5. Dynamic AI Product Specifications (Auto-generates & caches on Product)
+router.post('/product-specs/:productId', getOrGenerateProductSpecs);
 
 export default router;

@@ -78,9 +78,10 @@ export const AddProductModal = ({ isOpen, onClose, onProductAdded, productToEdit
 
       if (data.success && data.data) {
         const { description, features = [] } = data.data;
+        const limitedHighlights = Array.isArray(features) ? features.slice(0, 2) : [];
         const formattedText =
-          features.length > 0
-            ? `${description}\n\nKey Highlights:\n${features.map((f) => `• ${f}`).join('\n')}`
+          limitedHighlights.length > 0
+            ? `${description}\n\nKey Highlights:\n${limitedHighlights.map((f) => `• ${f}`).join('\n')}`
             : description;
 
         setFormData((prev) => ({ ...prev, description: formattedText || prev.description }));

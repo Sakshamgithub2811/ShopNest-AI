@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Loader2, Search, ChevronLeft, ChevronRight, ArrowUpDown, Cpu } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { Loader2, Search, ChevronLeft, ChevronRight, ArrowUpDown, Cpu, Sparkles, X } from 'lucide-react';
 import API from '../services/api';
 import HeroBanner from '../components/HeroBanner';
 import ProductCard from '../components/ProductCard';
@@ -8,6 +8,9 @@ export const HomePage = ({ onOpenCart }) => {
   const [products, setProducts] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [aiMode, setAiMode] = useState(false);
+  const [aiIntent, setAiIntent] = useState(null);
+  const [aiTriggerCount, setAiTriggerCount] = useState(0);
   const [sortBy, setSortBy] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -15,49 +18,101 @@ export const HomePage = ({ onOpenCart }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Debounce search input
+  // Debounce search input (longer delay in AI mode to conserve Gemini quota)
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchTerm);
       setPage(1);
-    }, 350);
+    }, aiMode ? 650 : 350);
     return () => clearTimeout(timer);
-  }, [searchTerm]);
+  }, [searchTerm, aiMode]);
 
   useEffect(() => {
+    let ignore = false;
+
     const fetchProducts = async () => {
       try {
         setLoading(true);
         setError('');
 
+        const trimmed = debouncedSearch.trim();
+
+        // AI Smart Search Path
+        if (aiMode && trimmed.length >= 2) {
+          const res = await API.get(`/ai/smart-search?query=${encodeURIComponent(trimmed)}`);
+          if (ignore) return;
+          const aiProducts = res.data?.products || [];
+          setProducts(aiProducts);
+          setAiIntent(res.data?.searchIntent || null);
+          setTotalPages(1);
+          setTotalProducts(res.data?.count ?? aiProducts.length);
+          return;
+        }
+
+        // Standard Catalog Search / Browse Path
+        setAiIntent(null);
         const params = new URLSearchParams({
           page: String(page),
           limit: '12',
           category: 'Electronics',
         });
 
-        if (debouncedSearch.trim()) {
-          params.append('keyword', debouncedSearch.trim());
+        if (trimmed) {
+          params.append('keyword', trimmed);
         }
         if (sortBy) {
           params.append('sort', sortBy);
         }
 
         const res = await API.get(`/products?${params.toString()}`);
+        if (ignore) return;
         if (res.data?.products) {
           setProducts(res.data.products);
           setTotalPages(res.data.totalPages || 1);
           setTotalProducts(res.data.totalProducts || 0);
         }
       } catch (err) {
-        setError(err.response?.data?.message || 'Failed to connect to backend server.');
+        if (!ignore) {
+          setError(err.response?.data?.message || 'Failed to connect to backend server.');
+        }
       } finally {
-        setLoading(false);
+        if (!ignore) {
+          setLoading(false);
+        }
       }
     };
 
     fetchProducts();
-  }, [page, debouncedSearch, sortBy]);
+    return () => {
+      ignore = true;
+    };
+  }, [page, debouncedSearch, sortBy, aiMode, aiTriggerCount]);
+
+  // Apply client-side sorting when viewing AI Smart Search results
+  const displayedProducts = useMemo(() => {
+    if (!aiIntent || !sortBy) return products;
+    const copy = [...products];
+    if (sortBy === 'price-asc') return copy.sort((a, b) => a.price - b.price);
+    if (sortBy === 'price-desc') return copy.sort((a, b) => b.price - a.price);
+    if (sortBy === 'rating') return copy.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    return copy;
+  }, [products, aiIntent, sortBy]);
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    setDebouncedSearch(searchTerm);
+    setPage(1);
+    if (aiMode && searchTerm.trim().length >= 2) {
+      setAiTriggerCount((c) => c + 1);
+    }
+  };
+
+  const handleClearSearch = () => {
+    setSearchTerm('');
+    setDebouncedSearch('');
+    setAiIntent(null);
+    setPage(1);
+  };
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 pb-6 selection:bg-slate-900 selection:text-white">
@@ -66,7 +121,7 @@ export const HomePage = ({ onOpenCart }) => {
 
       {/* 2. Catalog Section */}
       <section id="catalog" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1 block">
               Electronics Catalog ({totalProducts} Items)
@@ -76,18 +131,56 @@ export const HomePage = ({ onOpenCart }) => {
             </h2>
           </div>
 
-          {/* Search, Sort & Electronics Tag */}
+          {/* Search, AI Smart Search Toggle, Sort & Electronics Tag */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative w-full sm:w-60">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+            <form onSubmit={handleSearchSubmit} className="relative w-full sm:w-72">
+              {aiMode ? (
+                <Sparkles className="w-3.5 h-3.5 text-indigo-600 absolute left-3 top-2.5" />
+              ) : (
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+              )}
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search electronics..."
-                className="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:border-indigo-600 focus:outline-hidden text-slate-900 shadow-xs"
+                placeholder={aiMode ? 'Ask AI: e.g. laptop under 70000...' : 'Search electronics...'}
+                className={`w-full pl-8 pr-8 py-1.5 bg-white border rounded-xl text-xs focus:outline-hidden text-slate-900 shadow-xs transition-all ${
+                  aiMode
+                    ? 'border-indigo-400 ring-2 ring-indigo-100 focus:border-indigo-600'
+                    : 'border-slate-200 focus:border-indigo-600'
+                }`}
               />
-            </div>
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  title="Clear search"
+                  className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </form>
+
+            <button
+              type="button"
+              onClick={() => {
+                const nextMode = !aiMode;
+                setAiMode(nextMode);
+                setDebouncedSearch(searchTerm);
+                setPage(1);
+                if (!nextMode) setAiIntent(null);
+              }}
+              title="Use Gemini AI to search by budget & natural language"
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer shadow-xs ${
+                aiMode
+                  ? 'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700'
+                  : 'bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>AI Search</span>
+            </button>
 
             <div className="relative flex items-center">
               <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />
@@ -113,11 +206,54 @@ export const HomePage = ({ onOpenCart }) => {
           </div>
         </div>
 
+        {/* AI Search Intent Banner */}
+        {aiMode && aiIntent && !loading && !error && (
+          <div className="mb-6 px-4 py-2.5 rounded-xl bg-indigo-50/80 border border-indigo-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-slate-700">
+              <span className="inline-flex items-center gap-1 font-bold text-indigo-700">
+                <Sparkles className="w-3.5 h-3.5" />
+                AI Smart Search:
+              </span>
+              {aiIntent.extractedKeywords?.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1">
+                  {aiIntent.extractedKeywords.map((kw, idx) => (
+                    <span
+                      key={`${kw}-${idx}`}
+                      className="px-2 py-0.5 rounded-md bg-white border border-indigo-200 text-indigo-700 font-medium"
+                    >
+                      {kw}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {aiIntent.maxPrice && (
+                <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold">
+                  Budget ≤ ₹{Number(aiIntent.maxPrice).toLocaleString('en-IN')}
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setAiMode(false);
+                handleClearSearch();
+              }}
+              className="text-indigo-700 hover:text-indigo-900 font-semibold underline cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+        )}
+
         {/* Loading State */}
         {loading && (
           <div className="py-24 flex flex-col items-center justify-center gap-3 text-slate-400">
             <Loader2 className="w-8 h-8 animate-spin text-slate-900" />
-            <p className="text-xs font-medium">Fetching electronics hardware from MongoDB Atlas...</p>
+            <p className="text-xs font-medium">
+              {aiMode && searchTerm.trim().length >= 2
+                ? 'Analyzing your query with Gemini AI Smart Search...'
+                : 'Fetching electronics hardware from MongoDB Atlas...'}
+            </p>
           </div>
         )}
 
@@ -129,24 +265,26 @@ export const HomePage = ({ onOpenCart }) => {
         )}
 
         {/* Empty State */}
-        {!loading && !error && products.length === 0 && (
+        {!loading && !error && displayedProducts.length === 0 && (
           <div className="py-16 text-center bg-white rounded-2xl border border-slate-200/80 shadow-xs">
             <p className="text-sm font-bold text-slate-800">
               {debouncedSearch ? 'No matching electronics found' : 'No electronics products listed yet'}
             </p>
             <p className="text-xs text-slate-500 mt-1">
               {debouncedSearch
-                ? 'Try searching with a different keyword.'
+                ? aiMode
+                  ? 'Try adjusting your budget or product type in AI Search.'
+                  : 'Try searching with a different keyword or enable AI Search.'
                 : 'Add products from the Admin Panel (/admin) to populate the store.'}
             </p>
           </div>
         )}
 
         {/* 3D Products Grid */}
-        {!loading && !error && products.length > 0 && (
+        {!loading && !error && displayedProducts.length > 0 && (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {products.map((product) => (
+              {displayedProducts.map((product) => (
                 <ProductCard
                   key={product._id}
                   product={product}

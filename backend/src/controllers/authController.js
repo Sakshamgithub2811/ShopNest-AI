@@ -1,4 +1,5 @@
 import User from '../models/User.js';
+import Product from '../models/Product.js';
 import generateToken from '../utils/generateToken.js';
 import { OAuth2Client } from 'google-auth-library';
 
@@ -243,5 +244,67 @@ export const googleLogin = async (req, res) => {
       success: false,
       message: 'Google authentication failed: ' + error.message,
     });
+  }
+};
+
+// @desc    Get logged in user's saved wishlist devices
+// @route   GET /api/auth/wishlist
+// @access  Private
+export const getWishlist = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).populate('wishlist');
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    const activeWishlist = (user.wishlist || []).filter(Boolean);
+    return res.status(200).json({
+      success: true,
+      wishlist: activeWishlist,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Toggle a product in logged in user's wishlist
+// @route   POST /api/auth/wishlist/:productId
+// @access  Private
+export const toggleWishlist = async (req, res) => {
+  try {
+    const { productId } = req.params;
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    const existsIndex = (user.wishlist || []).findIndex(
+      (id) => String(id) === String(productId)
+    );
+
+    let isSaved = false;
+    if (existsIndex > -1) {
+      user.wishlist.splice(existsIndex, 1);
+      isSaved = false;
+    } else {
+      const product = await Product.findById(productId);
+      if (!product) {
+        return res.status(404).json({ success: false, message: 'Product not found' });
+      }
+      user.wishlist.push(product._id);
+      isSaved = true;
+    }
+
+    await user.save();
+    await user.populate('wishlist');
+    const activeWishlist = (user.wishlist || []).filter(Boolean);
+
+    return res.status(200).json({
+      success: true,
+      isSaved,
+      wishlist: activeWishlist,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
   }
 };

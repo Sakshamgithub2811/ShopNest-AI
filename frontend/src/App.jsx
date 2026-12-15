@@ -12,6 +12,7 @@ import RegisterPage from './pages/RegisterPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import MyOrdersPage from './pages/MyOrdersPage';
 import ProfilePage from './pages/ProfilePage';
+import WishlistPage from './pages/WishlistPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminRoute from './components/AdminRoute';
 import AiChatDrawer from './components/AiChatDrawer';
@@ -37,6 +38,7 @@ function App() {
                   <Route path="/" element={<HomePage onOpenCart={() => setIsCartOpen(true)} />} />
                   <Route path="/product/:id" element={<ProductDetailPage onOpenCart={() => setIsCartOpen(true)} />} />
                   <Route path="/orders" element={<MyOrdersPage onOpenCart={() => setIsCartOpen(true)} />} />
+                  <Route path="/wishlist" element={<WishlistPage onOpenCart={() => setIsCartOpen(true)} />} />
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route
                     path="/admin"

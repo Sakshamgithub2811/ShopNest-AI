@@ -1,15 +1,28 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { ShoppingBag, ArrowRight } from 'lucide-react';
+import { ShoppingBag, ArrowRight, Heart } from 'lucide-react';
 import { addToCart } from '../redux/cartSlice';
 import { useAuth } from '../hooks/useAuth';
 import RatingBadge from './RatingBadge';
 
 export const ProductCard = ({ product, onAddToCart }) => {
   const dispatch = useDispatch();
-  const { isAdmin } = useAuth();
+  const navigate = useNavigate();
+  const { user, isAdmin, isWishlisted, toggleWishlist } = useAuth();
 
   if (!product) return null;
+
+  const saved = isWishlisted?.(product._id);
+
+  const handleToggleSave = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    await toggleWishlist(product._id);
+  };
 
   const handleAdd = (e) => {
     e.preventDefault();
@@ -34,6 +47,20 @@ export const ProductCard = ({ product, onAddToCart }) => {
               <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-white/90 backdrop-blur-xs text-slate-700 border border-slate-200/60 shadow-2xs">
                 {product.category}
               </span>
+            )}
+            {!isAdmin && (
+              <button
+                type="button"
+                onClick={handleToggleSave}
+                title={saved ? 'Remove from Saved Devices' : 'Save to Wishlist'}
+                className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-xs border shadow-2xs transition-all cursor-pointer ${
+                  saved
+                    ? 'bg-rose-50 border-rose-200 text-rose-500 scale-105'
+                    : 'bg-white/90 border-slate-200/60 text-slate-500 hover:text-rose-500 hover:bg-white'
+                }`}
+              >
+                <Heart className={`w-4 h-4 ${saved ? 'fill-rose-500 text-rose-500' : ''}`} />
+              </button>
             )}
           </div>
         </Link>

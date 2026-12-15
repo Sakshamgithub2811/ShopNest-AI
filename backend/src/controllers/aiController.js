@@ -198,19 +198,22 @@ export const generateProductDescription = async (req, res) => {
         success: true,
         data: {
           description: `Experience cutting-edge quality with the all-new ${name}. Designed for peak performance in ${category}.`,
-          features: ['Premium ergonomic design', 'Durable high-grade materials', '1-Year Official Warranty'],
+          features: ['Premium ergonomic design', '1-Year Official Warranty'],
           seoTags: [category.toLowerCase(), name.toLowerCase(), 'shopnest', 'best buy'],
         },
       });
     }
-    const prompt = `You are a professional e-commerce copywriter. Generate a high-converting product description for:
+    const prompt = `You are a professional e-commerce copywriter. Generate a concise product description for:
 Product Name: ${name}
 Category: ${category}
 Key Highlights: ${keywords}
+Rules:
+- "description" must be strictly 2 short sentences (max 35 words total, ~2 lines).
+- "features" must contain strictly 2 short bullet highlights (max 8 words each).
 Respond in strict JSON format with these exact keys:
 {
-  "description": "Engaging 2-3 sentence product overview",
-  "features": ["Bullet point feature 1", "Bullet point feature 2", "Bullet point feature 3", "Bullet point feature 4"],
+  "description": "Concise 2-sentence product overview (max 35 words)",
+  "features": ["Short highlight 1", "Short highlight 2"],
   "seoTags": ["tag1", "tag2", "tag3", "tag4", "tag5"]
 }
 Do not include any text outside the JSON.`;
@@ -222,6 +225,18 @@ Do not include any text outside the JSON.`;
       rawText = rawText.replace(/```/g, '').trim();
     }
     const parsedData = JSON.parse(rawText);
+
+    // Enforce hard limit: max 2 sentences for description and max 2 highlights
+    if (typeof parsedData.description === 'string') {
+      const sentences = parsedData.description.trim().match(/[^.!?]+[.!?]+/g);
+      if (sentences && sentences.length > 2) {
+        parsedData.description = sentences.slice(0, 2).join(' ').trim();
+      }
+    }
+    if (Array.isArray(parsedData.features)) {
+      parsedData.features = parsedData.features.slice(0, 2);
+    }
+
     return res.status(200).json({
       success: true,
       data: parsedData,
@@ -249,11 +264,12 @@ export const smartSearch = async (req, res) => {
     let searchKeywords = [query];
     let maxPrice = null;
     if (model) {
-      const prompt = `A user searched on an e-commerce store with this query: "${query}".
+      const prompt = `A user searched on an Electronics e-commerce store with this query: "${query}".
 Extract:
-1. Likely product category or primary item keyword.
-2. Maximum budget/price limit if mentioned in rupees (as a number, or null).
-3. Synonyms or related keywords for database matching.
+1. Likely electronics product keywords, brands, or device types (e.g., laptop, macbook, book, smartphone, phone, earbuds, watch).
+   CRITICAL: NEVER include prices, numbers, or budget phrases (like "30k", "30000", "under 30000", "below", "budget") in "keywords". If the user ONLY entered a budget/price with no product type or brand, return "keywords": [].
+2. Maximum budget/price limit if mentioned in Indian Rupees (convert shorthand like "30 k" or "30k" to 30000; return null if not mentioned).
+3. Synonyms or related keywords for MongoDB title/description matching.
 Respond in strict JSON:
 {
   "keywords": ["keyword1", "keyword2"],
@@ -277,26 +293,141 @@ Return ONLY valid JSON.`;
         searchKeywords = [query];
       }
     }
-    // Database search with extracted criteria
-    const regexQueries = searchKeywords.map((kw) => ({
-      name: { $regex: kw, $options: 'i' },
-    }));
-    let dbQuery = {
-      $or: regexQueries,
+    // Database search with extracted criteria across Electronics name & description
+    const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Strip budget words/numbers even inside compound phrases (e.g. "30k mobile" -> "mobile")
+    const cleanKeyword = (kw) =>
+      String(kw || '')
+        .replace(/\b(under|below|less\s*than|upto|up\s*to|within|max|budget|rs\.?|inr)\b/gi, ' ')
+        .replace(/₹|\b\d+\s*k\b|\b\d{3,}\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    const safeKeywords = Array.from(
+      new Set(searchKeywords.map(cleanKeyword).filter(Boolean))
+    );
+
+    // If user query only specified a budget (no product keyword), leave $or unset when maxPrice exists
+    const activeKeywords =
+      safeKeywords.length > 0
+        ? safeKeywords
+        : maxPrice && !isNaN(maxPrice)
+          ? []
+          : [query.trim()];
+
+    const dbQuery = {
+      category: 'Electronics',
     };
+    if (activeKeywords.length > 0) {
+      dbQuery.$or = activeKeywords.flatMap((kw) => {
+        const safeKw = escapeRegex(kw);
+        return [
+          { name: { $regex: safeKw, $options: 'i' } },
+          { description: { $regex: safeKw, $options: 'i' } },
+        ];
+      });
+    }
     if (maxPrice && !isNaN(maxPrice)) {
       dbQuery.price = { $lte: Number(maxPrice) };
     }
-    const products = await Product.find(dbQuery).limit(8);
+    const products = await Product.find(dbQuery).sort({ createdAt: -1 }).limit(12);
     return res.status(200).json({
       success: true,
       searchIntent: {
         rawQuery: query,
-        extractedKeywords: searchKeywords,
+        extractedKeywords: activeKeywords,
         maxPrice,
       },
       count: products.length,
       products,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+// Helper: Generate 6 structured hardware technical specifications with Gemini AI
+export const generateSpecsForProduct = async ({ name, description = '', category = 'Electronics' }) => {
+  const model = getGeminiModel();
+  if (!model || !name) return null;
+
+  const prompt = `You are a hardware specifications expert for an Electronics e-commerce store.
+Product Name: ${name}
+Category: ${category}
+Description: ${description}
+
+Generate strictly 6 concise, realistic technical specifications tailored to this exact device (for example: Processor, Display, Battery, Connectivity, Storage/Memory, Camera, Audio Drivers, OS/Warranty — pick the 6 most relevant for this device type).
+Keep every "label" <= 22 characters and every "value" <= 36 characters.
+Respond ONLY with a valid JSON array of 6 objects:
+[
+  { "label": "Processor", "value": "..." },
+  { "label": "Display", "value": "..." }
+]`;
+
+  try {
+    const result = await model.generateContent(prompt);
+    let rawText = result.response.text().trim();
+    if (rawText.startsWith('```json')) {
+      rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+    } else if (rawText.startsWith('```')) {
+      rawText = rawText.replace(/```/g, '').trim();
+    }
+    const parsed = JSON.parse(rawText);
+    if (!Array.isArray(parsed)) return null;
+
+    const cleaned = parsed
+      .filter((item) => item && typeof item.label === 'string' && typeof item.value === 'string')
+      .map((item) => ({
+        label: item.label.trim().slice(0, 32),
+        value: item.value.trim().slice(0, 60),
+      }))
+      .filter((item) => item.label && item.value)
+      .slice(0, 6);
+
+    return cleaned.length > 0 ? cleaned : null;
+  } catch {
+    return null;
+  }
+};
+
+// ==========================================
+// 5. Dynamic Product Technical Specs (Cached in MongoDB)
+// ==========================================
+// @route   POST /api/ai/product-specs/:productId
+// @access  Public
+export const getOrGenerateProductSpecs = async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.productId);
+    if (!product) {
+      return res.status(404).json({ success: false, message: 'Product not found' });
+    }
+
+    if (Array.isArray(product.specs) && product.specs.length > 0) {
+      return res.status(200).json({
+        success: true,
+        specs: product.specs,
+        cached: true,
+      });
+    }
+
+    const generatedSpecs = await generateSpecsForProduct({
+      name: product.name,
+      description: product.description,
+      category: product.category,
+    });
+
+    if (generatedSpecs && generatedSpecs.length > 0) {
+      product.specs = generatedSpecs;
+      await product.save();
+    }
+
+    return res.status(200).json({
+      success: true,
+      specs: generatedSpecs || [],
+      cached: false,
     });
   } catch (error) {
     return res.status(500).json({

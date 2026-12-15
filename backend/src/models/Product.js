@@ -58,6 +58,16 @@ const productSchema = new mongoose.Schema(
       type: String,
       default: '', // Cloudinary image delete/update karne ke kaam aati hai
     },
+    specs: {
+      type: [
+        {
+          _id: false,
+          label: { type: String, trim: true },
+          value: { type: String, trim: true },
+        },
+      ],
+      default: [],
+    },
   },
   {
     timestamps: true, // Automatically manages createdAt and updatedAt
