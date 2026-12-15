@@ -193,7 +193,7 @@ export const ProfilePage = () => {
             {/* Left Identity Summary Card */}
             <div className="lg:col-span-4 bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-5">
               <div className="flex flex-col items-center text-center">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 text-white flex items-center justify-center text-2xl font-black shadow-md mb-4">
+                <div className="w-20 h-20 rounded-xl bg-slate-900 text-white flex items-center justify-center text-2xl font-black shadow-xs mb-4">
                   {avatarInitial}
                 </div>
                 <h2 className="text-base font-bold text-slate-900">{formData.name || user.name}</h2>

@@ -106,8 +106,10 @@ export const getProductById = async (req, res) => {
 // @access  Public
 export const getTopProducts = async (req, res) => {
   try {
-    // Top 4 highest rated products
-    const products = await Product.find({}).sort({ rating: -1 }).limit(4);
+    // Top 4 highest rated Electronics products (break ties by review count)
+    const products = await Product.find({ category: 'Electronics' })
+      .sort({ rating: -1, numReviews: -1, createdAt: -1 })
+      .limit(4);
 
     return res.status(200).json({
       success: true,

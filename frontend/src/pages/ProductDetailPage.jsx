@@ -24,6 +24,7 @@ import ProductSpecs from '../components/ProductSpecs';
 import { getProductSubcategory } from '../utils/categories';
 import { addToCart } from '../redux/cartSlice';
 import { useAuth } from '../hooks/useAuth';
+import { addRecentlyViewed } from '../utils/recentlyViewed';
 
 export const ProductDetailPage = ({ onOpenCart }) => {
   const { id } = useParams();
@@ -107,6 +108,7 @@ export const ProductDetailPage = ({ onOpenCart }) => {
         if (res.data.success) {
           setProduct(res.data.product);
           setReviews(res.data.reviews || []);
+          addRecentlyViewed(res.data.product);
         } else {
           setError('Product not found.');
         }
@@ -641,7 +643,7 @@ export const ProductDetailPage = ({ onOpenCart }) => {
           ) : (
             <div className="text-center py-10">
               <div className="w-12 h-12 rounded-full bg-slate-50 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                <Sparkles className="w-6 h-6 text-indigo-500" />
+                <Star className="w-6 h-6 text-slate-400" />
               </div>
               <h4 className="text-sm font-bold text-slate-800">No Reviews Yet</h4>
               <p className="text-xs text-slate-500 mt-1">

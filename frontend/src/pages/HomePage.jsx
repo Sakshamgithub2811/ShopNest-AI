@@ -2,8 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import {
   Loader2,
   Search,
-  ChevronLeft,
-  ChevronRight,
+  ChevronDown,
   ArrowUpDown,
   Cpu,
   SlidersHorizontal,
@@ -16,6 +15,8 @@ import {
 import API from '../services/api';
 import HeroBanner from '../components/HeroBanner';
 import TrendingStrip from '../components/TrendingStrip';
+import TopRatedSection from '../components/TopRatedSection';
+import RecentlyViewedSection from '../components/RecentlyViewedSection';
 import ProductCard from '../components/ProductCard';
 
 const CATEGORY_TABS = [
@@ -39,6 +40,7 @@ export const HomePage = ({ onOpenCart }) => {
   const [totalPages, setTotalPages] = useState(1);
   const [totalProducts, setTotalProducts] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
 
   // Debounce search input (longer delay in AI mode to conserve Gemini quota)
@@ -55,7 +57,11 @@ export const HomePage = ({ onOpenCart }) => {
 
     const fetchProducts = async () => {
       try {
-        setLoading(true);
+        if (page > 1 && !(aiMode && debouncedSearch.trim().length >= 2)) {
+          setLoadingMore(true);
+        } else {
+          setLoading(true);
+        }
         setError('');
 
         const trimmed = debouncedSearch.trim();
@@ -76,11 +82,11 @@ export const HomePage = ({ onOpenCart }) => {
           return;
         }
 
-        // Standard Catalog Search / Browse Path
+        // Standard Catalog Search / Browse Path (10 items initially, append on Load More)
         setAiIntent(null);
         const params = new URLSearchParams({
           page: String(page),
-          limit: '12',
+          limit: '10',
           category: 'Electronics',
         });
 
@@ -97,7 +103,15 @@ export const HomePage = ({ onOpenCart }) => {
         const res = await API.get(`/products?${params.toString()}`);
         if (ignore) return;
         if (res.data?.products) {
-          setProducts(res.data.products);
+          const incoming = res.data.products;
+          if (page > 1) {
+            setProducts((prev) => {
+              const seen = new Set(prev.map((p) => p._id));
+              return [...prev, ...incoming.filter((p) => !seen.has(p._id))];
+            });
+          } else {
+            setProducts(incoming);
+          }
           setTotalPages(res.data.totalPages || 1);
           setTotalProducts(res.data.totalProducts || 0);
         }
@@ -108,6 +122,7 @@ export const HomePage = ({ onOpenCart }) => {
       } finally {
         if (!ignore) {
           setLoading(false);
+          setLoadingMore(false);
         }
       }
     };
@@ -357,41 +372,41 @@ export const HomePage = ({ onOpenCart }) => {
               ))}
             </div>
 
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div className="mt-12 flex items-center justify-center gap-2">
+            {/* Flipkart / Amazon Style "Show More Products" Footer */}
+            {!aiIntent && page < totalPages && (
+              <div className="mt-10 flex flex-col items-center gap-3">
+                <p className="text-xs text-slate-500 font-medium">
+                  Showing {displayedProducts.length} of {totalProducts} products
+                </p>
                 <button
-                  onClick={() => {
-                    setPage((p) => Math.max(1, p - 1));
-                    window.scrollTo({ top: 450, behavior: 'smooth' });
-                  }}
-                  disabled={page === 1}
-                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-xs"
+                  type="button"
+                  onClick={() => setPage((p) => p + 1)}
+                  disabled={loadingMore}
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer shadow-2xs"
                 >
-                  <ChevronLeft className="w-4 h-4" />
-                  <span>Previous</span>
-                </button>
-
-                <div className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-xs">
-                  Page {page} of {totalPages}
-                </div>
-
-                <button
-                  onClick={() => {
-                    setPage((p) => Math.min(totalPages, p + 1));
-                    window.scrollTo({ top: 450, behavior: 'smooth' });
-                  }}
-                  disabled={page === totalPages}
-                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-xs"
-                >
-                  <span>Next</span>
-                  <ChevronRight className="w-4 h-4" />
+                  {loadingMore ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Loading more products...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Show More Products</span>
+                      <ChevronDown className="w-4 h-4 text-slate-500" />
+                    </>
+                  )}
                 </button>
               </div>
             )}
           </>
         )}
       </section>
+
+      {/* 4. Top Rated Electronics Section */}
+      <TopRatedSection onOpenCart={onOpenCart} />
+
+      {/* 5. Recently Viewed Devices Section */}
+      <RecentlyViewedSection onOpenCart={onOpenCart} />
     </div>
   );
 };

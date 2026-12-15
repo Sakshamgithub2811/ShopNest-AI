@@ -164,7 +164,7 @@ export const HeroBanner = ({ onSelectCategory }) => {
                     <button
                       type="button"
                       onClick={() => handleSlideCTA(slide)}
-                      className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-xs sm:text-sm transition-colors cursor-pointer shadow-xs !bg-white !text-slate-950 hover:!bg-slate-100"
+                      className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-xs sm:text-sm transition-colors cursor-pointer shadow-xs !bg-white !text-slate-950 hover:!bg-slate-100 dark:!bg-[#d4d4d8] dark:hover:!bg-[#e4e4e7]"
                     >
                       <span>{slide.cta}</span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />

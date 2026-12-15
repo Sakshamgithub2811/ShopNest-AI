@@ -64,7 +64,7 @@ function App() {
                 className="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-lg border border-slate-700/80 transition-colors cursor-pointer"
                 title="Open Shopping Assistant"
               >
-                <MessageSquare className="w-4 h-4 text-slate-300" />
+                <MessageSquare className="w-4 h-4" />
                 <span>Shopping Help</span>
               </button>
 
