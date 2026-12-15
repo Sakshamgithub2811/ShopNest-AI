@@ -51,17 +51,206 @@ const PROMO_SLIDES = [
   },
 ];
 
+const HeroDealCard = ({ item, onDragGuard }) => (
+  <Link
+    to={`/product/${item._id}`}
+    draggable={false}
+    onClick={(e) => {
+      if (onDragGuard?.()) e.preventDefault();
+    }}
+    className="group w-40 sm:w-44 bg-white rounded-xl p-3 shadow-md border border-slate-200/80 transition-all duration-300 hover:-translate-y-1 flex flex-col select-none"
+  >
+    <div className="product-photo-frame h-28 sm:h-32 w-full rounded-lg bg-slate-50 flex items-center justify-center p-2 overflow-hidden mb-2.5">
+      <img
+        src={item.image_url}
+        alt={item.name}
+        draggable={false}
+        className="max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-300 pointer-events-none"
+      />
+    </div>
+    <p className="text-xs font-bold text-slate-900 line-clamp-1 group-hover:text-indigo-600 transition-colors">
+      {item.name}
+    </p>
+    <div className="flex items-center justify-between mt-1">
+      <span className="text-xs font-extrabold text-slate-900">
+        ₹{item.price?.toLocaleString('en-IN')}
+      </span>
+      <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+        In Stock
+      </span>
+    </div>
+  </Link>
+);
+
+const HeroMarqueeStrip = ({ products }) => {
+  const scrollerRef = useRef(null);
+  const pausedRef = useRef(false);
+  const lastManualInputRef = useRef(0);
+  const floatPosRef = useRef(0);
+  const dragState = useRef({ active: false, startX: 0, startScrollLeft: 0, moved: false });
+
+  const repeatedProducts = useMemo(() => {
+    if (products.length <= 1) return products;
+    return [...products, ...products, ...products];
+  }, [products]);
+
+  const wrapLoopPosition = (pos, el) => {
+    if (!el || products.length <= 1) return pos;
+    const setWidth = el.scrollWidth / 3;
+    if (!setWidth) return pos;
+    if (pos < setWidth * 0.4) return pos + setWidth;
+    if (pos > setWidth * 1.6) return pos - setWidth;
+    return pos;
+  };
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el || products.length <= 1) return;
+
+    // Position inside middle copy so both forward & backward 2-finger swipes wrap endlessly
+    const initTimer = requestAnimationFrame(() => {
+      if (el.scrollWidth) {
+        const startPos = el.scrollWidth / 3;
+        el.scrollLeft = startPos;
+        floatPosRef.current = startPos;
+      }
+    });
+
+    let rafId;
+    let lastTime = performance.now();
+
+    const step = (now) => {
+      const dt = Math.min(48, now - lastTime);
+      lastTime = now;
+
+      const recentlyTouched = Date.now() - lastManualInputRef.current < 1200;
+      if (!pausedRef.current && !dragState.current.active && !recentlyTouched) {
+        // Float accumulator guarantees smooth glide even on 120Hz/144Hz monitors where dt*speed < 1px
+        floatPosRef.current = wrapLoopPosition(floatPosRef.current + (dt * 48) / 1000, el);
+        el.scrollLeft = floatPosRef.current;
+      } else {
+        floatPosRef.current = el.scrollLeft;
+      }
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(initTimer);
+      cancelAnimationFrame(rafId);
+    };
+  }, [products.length]);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el || products.length <= 1) return;
+
+    // 2-finger trackpad horizontal scroll overrides Chrome Back/Forward history swipe
+    const handleWheel = (e) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 0) {
+        e.preventDefault();
+        lastManualInputRef.current = Date.now();
+        const nextPos = wrapLoopPosition(el.scrollLeft + e.deltaX, el);
+        el.scrollLeft = nextPos;
+        floatPosRef.current = nextPos;
+      }
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, [products.length]);
+
+  if (products.length <= 1) {
+    return (
+      <div className="flex items-center justify-center lg:justify-end">
+        {products.map((item) => (
+          <HeroDealCard key={item._id} item={item} />
+        ))}
+      </div>
+    );
+  }
+
+  const handleMouseDown = (e) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    dragState.current = {
+      active: true,
+      startX: e.pageX,
+      startScrollLeft: el.scrollLeft,
+      moved: false,
+    };
+  };
+
+  const handleMouseMove = (e) => {
+    if (!dragState.current.active || !scrollerRef.current) return;
+    const dx = e.pageX - dragState.current.startX;
+    if (Math.abs(dx) > 5) dragState.current.moved = true;
+    lastManualInputRef.current = Date.now();
+    const nextPos = wrapLoopPosition(dragState.current.startScrollLeft - dx, scrollerRef.current);
+    scrollerRef.current.scrollLeft = nextPos;
+    floatPosRef.current = nextPos;
+  };
+
+  const stopDrag = () => {
+    dragState.current.active = false;
+  };
+
+  return (
+    <div
+      ref={scrollerRef}
+      onMouseEnter={() => {
+        pausedRef.current = true;
+      }}
+      onMouseLeave={() => {
+        pausedRef.current = false;
+        stopDrag();
+      }}
+      onMouseDown={handleMouseDown}
+      onMouseMove={handleMouseMove}
+      onMouseUp={stopDrag}
+      onTouchStart={() => {
+        lastManualInputRef.current = Date.now();
+      }}
+      onTouchMove={() => {
+        lastManualInputRef.current = Date.now();
+      }}
+      onScroll={(e) => {
+        // Wrap native touch momentum safely without blocking auto-scroll
+        if (Date.now() - lastManualInputRef.current < 1500) {
+          const wrapped = wrapLoopPosition(e.currentTarget.scrollLeft, e.currentTarget);
+          if (Math.abs(wrapped - e.currentTarget.scrollLeft) > 1) {
+            e.currentTarget.scrollLeft = wrapped;
+          }
+          floatPosRef.current = wrapped;
+        }
+      }}
+      className="hero-marquee-viewport no-scrollbar w-full overflow-x-auto py-1 cursor-grab active:cursor-grabbing"
+    >
+      <div className="flex w-max">
+        {repeatedProducts.map((item, idx) => (
+          <div key={`${item._id}-${idx}`} className="shrink-0 pr-3">
+            <HeroDealCard item={item} onDragGuard={() => dragState.current.moved} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 export const HeroBanner = ({ onSelectCategory }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [catalogProducts, setCatalogProducts] = useState([]);
+  const bannerRef = useRef(null);
   const touchStartX = useRef(null);
+  const wheelAccRef = useRef(0);
+  const wheelCooldownRef = useRef(0);
 
   useEffect(() => {
     let ignore = false;
     const loadFeatured = async () => {
       try {
-        const { data } = await API.get('/products?category=Electronics&limit=24');
+        const { data } = await API.get('/products?category=Electronics&limit=50');
         if (!ignore && data?.products) {
           setCatalogProducts(data.products);
         }
@@ -83,6 +272,32 @@ export const HeroBanner = ({ onSelectCategory }) => {
     return () => clearInterval(timer);
   }, [paused]);
 
+  // 2-finger trackpad horizontal swipe on banner surface switches slides smoothly
+  useEffect(() => {
+    const el = bannerRef.current;
+    if (!el) return;
+
+    const handleBannerWheel = (e) => {
+      if (e.target.closest('.hero-marquee-viewport')) return;
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 2) return;
+
+      e.preventDefault();
+      const now = Date.now();
+      if (now < wheelCooldownRef.current) return;
+
+      wheelAccRef.current += e.deltaX;
+      if (Math.abs(wheelAccRef.current) >= 45) {
+        const direction = wheelAccRef.current > 0 ? 1 : -1;
+        setActiveIndex((prev) => (prev + direction + PROMO_SLIDES.length) % PROMO_SLIDES.length);
+        wheelAccRef.current = 0;
+        wheelCooldownRef.current = now + 550;
+      }
+    };
+
+    el.addEventListener('wheel', handleBannerWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleBannerWheel);
+  }, []);
+
   const slidesWithProducts = useMemo(() => {
     return PROMO_SLIDES.map((slide) => {
       if (catalogProducts.length === 0) return { ...slide, products: [] };
@@ -92,7 +307,7 @@ export const HeroBanner = ({ onSelectCategory }) => {
       return {
         ...slide,
         hasExactMatch: matched.length > 0,
-        products: (matched.length > 0 ? matched : catalogProducts).slice(0, 2),
+        products: (matched.length > 0 ? matched : catalogProducts).slice(0, 12),
       };
     });
   }, [catalogProducts]);
@@ -115,6 +330,7 @@ export const HeroBanner = ({ onSelectCategory }) => {
     setActiveIndex((prev) => (prev + 1) % PROMO_SLIDES.length);
 
   const handleTouchStart = (e) => {
+    if (e.target.closest('.hero-marquee-viewport')) return;
     touchStartX.current = e.touches[0].clientX;
   };
 
@@ -130,6 +346,7 @@ export const HeroBanner = ({ onSelectCategory }) => {
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
       {/* Smooth Horizontal Sliding Retail Carousel */}
       <div
+        ref={bannerRef}
         className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[#121316] shadow-sm select-none"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
@@ -189,34 +406,9 @@ export const HeroBanner = ({ onSelectCategory }) => {
                   </div>
                 </div>
 
-                {/* Right Live Featured Product Cards Showcase */}
-                <div className="lg:col-span-5 flex items-center justify-center lg:justify-end gap-3 sm:gap-4">
-                  {slide.products.map((item) => (
-                    <Link
-                      key={item._id}
-                      to={`/product/${item._id}`}
-                      className="group w-40 sm:w-44 bg-white rounded-xl p-3 shadow-md border border-slate-200/80 transition-all duration-300 hover:-translate-y-1 flex flex-col"
-                    >
-                      <div className="product-photo-frame h-28 sm:h-32 w-full rounded-lg bg-slate-50 flex items-center justify-center p-2 overflow-hidden mb-2.5">
-                        <img
-                          src={item.image_url}
-                          alt={item.name}
-                          className="max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-300"
-                        />
-                      </div>
-                      <p className="text-xs font-bold text-slate-900 line-clamp-1 group-hover:text-indigo-600 transition-colors">
-                        {item.name}
-                      </p>
-                      <div className="flex items-center justify-between mt-1">
-                        <span className="text-xs font-extrabold text-slate-900">
-                          ₹{item.price?.toLocaleString('en-IN')}
-                        </span>
-                        <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
-                          In Stock
-                        </span>
-                      </div>
-                    </Link>
-                  ))}
+                {/* Right 2-Finger Swipeable & Auto-Scrolling Product Cards Strip */}
+                <div className="lg:col-span-5 w-full overflow-hidden">
+                  <HeroMarqueeStrip products={slide.products} />
                 </div>
               </div>
             </div>
