@@ -103,7 +103,7 @@ export const AiChatDrawer = ({ isOpen, onClose }) => {
           <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center">
-                <BotMessageSquare className="w-4 h-4 text-white" />
+                <BotMessageSquare className="w-4 h-4" />
               </div>
               <div>
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
