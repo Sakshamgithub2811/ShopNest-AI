@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import { Sparkles } from 'lucide-react';
+import { MessageSquare } from 'lucide-react';
 import { store } from './redux/store';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -58,16 +58,14 @@ function App() {
               {/* Global Descriptive Storefront Footer */}
               <Footer onOpenAiChat={() => setIsAiOpen(true)} />
 
-              {/* Floating NestAI Assistant Trigger Button */}
+              {/* Floating Shopping Assistant Button */}
               <button
                 onClick={() => setIsAiOpen(true)}
-                className="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-xl border border-slate-700/60 hover:scale-105 active:scale-95 transition-all cursor-pointer group"
-                title="Ask NestAI Assistant"
+                className="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-lg border border-slate-700/80 transition-colors cursor-pointer"
+                title="Open Shopping Assistant"
               >
-                <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-500 to-indigo-400 flex items-center justify-center shrink-0">
-                  <Sparkles className="w-3 h-3 text-white" />
-                </div>
-                <span>Ask NestAI</span>
+                <MessageSquare className="w-4 h-4 text-slate-300" />
+                <span>Shopping Help</span>
               </button>
 
               {/* Global Slide-Over AI Chat Drawer */}

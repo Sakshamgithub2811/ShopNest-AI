@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Sparkles, X, Send, Trash2, Bot, User, Loader2 } from 'lucide-react';
+import { X, Send, Trash2, Bot, User, Loader2, MessageSquare } from 'lucide-react';
 import API from '../services/api';
 
 export const AiChatDrawer = ({ isOpen, onClose }) => {
@@ -7,7 +7,7 @@ export const AiChatDrawer = ({ isOpen, onClose }) => {
   const [messages, setMessages] = useState([
     {
       sender: 'ai',
-      text: "Hello! 👋 Main hoon NestAI, aapka personal shopping assistant. Mujhse ShopNest ke laptops, audio gear, smart devices ya store policies ke baare mein kuch bhi poochiye!",
+      text: "Hello! Main hoon NestAI, aapka ShopNest shopping assistant. Mujhse laptops, smartphones, smart TVs, audio gear ya store policies ke baare mein kuch bhi poochiye.",
     },
   ]);
 
@@ -73,16 +73,16 @@ export const AiChatDrawer = ({ isOpen, onClose }) => {
     setMessages([
       {
         sender: 'ai',
-        text: "Chat clear ho gaya! Main aapki agli shopping query ke liye ready hoon. 🛍️",
+        text: "Chat clear ho gaya. Main aapki agli shopping query ke liye ready hoon.",
       },
     ]);
   };
 
   // 6. Quick Prompt Chips (1-click suggestions)
   const quickPrompts = [
-    '🎧 Best noise-canceling headphones',
-    '💻 Laptop for coding under 1 lakh',
-    '📦 What is your return policy?',
+    'Best smartphones under ₹25,000',
+    'Laptop for work under ₹75,000',
+    'What is your return policy?',
   ];
 
   if (!isOpen) return null;
@@ -102,18 +102,18 @@ export const AiChatDrawer = ({ isOpen, onClose }) => {
           {/* HEADER */}
           <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white flex items-center justify-center shadow-xs">
-                <Sparkles className="w-4 h-4 text-white" />
+              <div className="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center">
+                <MessageSquare className="w-4 h-4 text-white" />
               </div>
               <div>
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                   <span>NestAI Assistant</span>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200/60">
-                    Gemini Flash
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+                    Store Help
                   </span>
                 </h3>
                 <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
                   <span>Online • Connected to Live Catalog</span>
                 </div>
               </div>

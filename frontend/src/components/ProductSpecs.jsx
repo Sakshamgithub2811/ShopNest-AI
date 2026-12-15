@@ -115,16 +115,16 @@ export const ProductSpecs = ({
         <h4 className="text-sm font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2">
           <span>Technical Specifications</span>
           {generating ? (
-            <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200 animate-pulse">
-              Analyzing with Gemini AI...
+            <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+              Loading Specs...
             </span>
           ) : hasAiSpecs ? (
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200">
-              <Sparkles className="w-2.5 h-2.5" />
-              AI Verified Specs
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+              <ShieldCheck className="w-3 h-3 text-emerald-600" />
+              Verified Specs
             </span>
           ) : (
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
               Verified Specs
             </span>
           )}

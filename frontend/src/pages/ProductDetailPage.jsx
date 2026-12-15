@@ -14,8 +14,9 @@ import {
   Loader2,
   ArrowLeft,
   Star,
-  Sparkles,
+  AlertTriangle,
   Heart,
+  FileText,
 } from 'lucide-react';
 import API from '../services/api';
 import RatingBadge from '../components/RatingBadge';
@@ -243,18 +244,18 @@ export const ProductDetailPage = ({ onOpenCart }) => {
                   <img
                     src={product.image_url}
                     alt={product.name}
-                    className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500 ease-out"
+                    className="max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-300 ease-out"
                   />
                   {/* Category Pill Tag */}
-                  <span className="absolute top-4 left-4 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/95 backdrop-blur-xs text-slate-800 border border-slate-200 shadow-2xs">
+                  <span className="absolute top-4 left-4 px-3 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-white/95 backdrop-blur-xs text-slate-800 border border-slate-200 shadow-2xs">
                     {product.category} • {getProductSubcategory(product)}
                   </span>
 
                   {/* Stock Status Pill */}
                   <div className="absolute bottom-4 left-4">
                     {product.stock > 0 ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                         In Stock ({product.stock} units)
                       </span>
                     ) : (
@@ -413,7 +414,7 @@ export const ProductDetailPage = ({ onOpenCart }) => {
                     <button
                       onClick={handleAddToCart}
                       disabled={product.stock === 0}
-                      className="flex-1 py-3.5 px-6 rounded-xl bg-white hover:bg-slate-50 border border-slate-900 text-slate-900 font-semibold text-sm transition-all shadow-2xs flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      className="flex-1 py-3 px-6 rounded-lg bg-white hover:bg-slate-50 border border-slate-900 text-slate-900 font-semibold text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <ShoppingBag className="w-4 h-4" />
                       <span>Add to Cart</span>
@@ -423,9 +424,9 @@ export const ProductDetailPage = ({ onOpenCart }) => {
                     <button
                       onClick={handleBuyNow}
                       disabled={product.stock === 0}
-                      className="flex-1 py-3.5 px-6 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-all shadow-sm hover:shadow flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      className="flex-1 py-3 px-6 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
-                      <Zap className="w-4 h-4 text-indigo-400" />
+                      <Zap className="w-4 h-4" />
                       <span>Buy Now</span>
                     </button>
                   </div>
@@ -456,25 +457,25 @@ export const ProductDetailPage = ({ onOpenCart }) => {
           </div>
 
           {/* AI Review Summary Box */}
-          <div className="mb-6 p-5 rounded-2xl bg-gradient-to-br from-indigo-50/60 to-slate-50 border border-indigo-100/80">
+          <div className="mb-6 p-5 rounded-xl bg-slate-50/80 border border-slate-200/80">
             <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2 text-indigo-700 font-bold text-xs uppercase tracking-wider">
-                <Sparkles className="w-4 h-4 text-indigo-600 animate-pulse" />
-                <span>NestAI Review Consensus</span>
+              <div className="flex items-center gap-2 text-slate-800 font-bold text-xs uppercase tracking-wider">
+                <FileText className="w-4 h-4 text-slate-600" />
+                <span>Customer Review Summary</span>
               </div>
 
               {!aiSummary && (
                 <button
                   onClick={handleSummarizeReviews}
                   disabled={summarizing}
-                  className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+                  className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   {summarizing ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+                    <FileText className="w-3.5 h-3.5" />
                   )}
-                  <span>{summarizing ? 'Analyzing Reviews...' : 'Summarize with AI'}</span>
+                  <span>{summarizing ? 'Summarizing...' : 'Summarize Reviews'}</span>
                 </button>
               )}
             </div>
@@ -486,9 +487,10 @@ export const ProductDetailPage = ({ onOpenCart }) => {
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   {/* Pros */}
-                  <div className="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200/60">
-                    <span className="block text-[11px] font-bold uppercase text-emerald-800 mb-1.5">
-                      ✓ Key Highlights (Pros)
+                  <div className="p-3 rounded-lg bg-emerald-50/80 border border-emerald-200/60">
+                    <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-emerald-800 mb-1.5">
+                      <Check className="w-3.5 h-3.5" />
+                      Key Highlights (Pros)
                     </span>
                     <ul className="text-xs text-emerald-950 space-y-1">
                       {aiSummary.pros?.map((p, i) => (
@@ -497,9 +499,10 @@ export const ProductDetailPage = ({ onOpenCart }) => {
                     </ul>
                   </div>
                   {/* Cons */}
-                  <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-200/60">
-                    <span className="block text-[11px] font-bold uppercase text-amber-800 mb-1.5">
-                      ⚠ Considerations (Cons)
+                  <div className="p-3 rounded-lg bg-amber-50/80 border border-amber-200/60">
+                    <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-amber-800 mb-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5" />
+                      Considerations (Cons)
                     </span>
                     <ul className="text-xs text-amber-950 space-y-1">
                       {aiSummary.cons?.length > 0 ? (

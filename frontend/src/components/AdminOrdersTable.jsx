@@ -185,10 +185,10 @@ export const AdminOrdersTable = ({ orders = [], loading, onRefresh }) => {
                               order.status
                             )}`}
                           >
-                            <option value="Processing">🟡 Processing & QC</option>
-                            <option value="Shipped">🟣 Shipped (In Transit)</option>
-                            <option value="Delivered">🟢 Delivered</option>
-                            <option value="Cancelled">🔴 Cancelled</option>
+                            <option value="Processing">Processing & QC</option>
+                            <option value="Shipped">Shipped (In Transit)</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
                           </select>
                         )}
                       </div>

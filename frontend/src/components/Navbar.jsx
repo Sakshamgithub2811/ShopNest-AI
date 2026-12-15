@@ -5,7 +5,7 @@ import {
   ShoppingCart,
   User,
   ShieldCheck,
-  Sparkles,
+  MessageSquare,
   Package,
   Heart,
   ChevronDown,
@@ -54,7 +54,7 @@ export const Navbar = ({ onOpenAiChat, onOpenCart }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm shadow-xs group-hover:scale-105 transition-transform">
+          <div className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm">
             S
           </div>
           <div className="flex flex-col">
@@ -78,10 +78,10 @@ export const Navbar = ({ onOpenAiChat, onOpenCart }) => {
           <button
             type="button"
             onClick={onOpenAiChat}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-200/60 text-[11px] font-semibold transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-800 border border-slate-200/80 text-[11px] font-semibold transition-colors cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-indigo-500 animate-pulse" />
-            <span>Gemini AI</span>
+            <MessageSquare className="w-3.5 h-3.5 text-slate-600" />
+            <span>Assistant</span>
           </button>
         </nav>
 
@@ -93,12 +93,12 @@ export const Navbar = ({ onOpenAiChat, onOpenCart }) => {
             onClick={toggleTheme}
             title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="w-9 h-9 rounded-xl flex items-center justify-center border border-slate-200/80 bg-slate-50/90 hover:bg-slate-100 text-slate-700 transition-all cursor-pointer shadow-2xs"
+            className="w-9 h-9 rounded-lg flex items-center justify-center border border-slate-200/80 bg-slate-50/90 hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer"
           >
             {isDark ? (
               <Sun className="w-4 h-4 text-amber-400" />
             ) : (
-              <Moon className="w-4 h-4 text-indigo-600" />
+              <Moon className="w-4 h-4 text-slate-600" />
             )}
           </button>
 
@@ -113,7 +113,7 @@ export const Navbar = ({ onOpenAiChat, onOpenCart }) => {
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-50/90 hover:bg-slate-100 border border-slate-200/80 transition-all cursor-pointer"
+                className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-slate-50/90 hover:bg-slate-100 border border-slate-200/80 transition-colors cursor-pointer"
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
               >
@@ -272,7 +272,7 @@ export const Navbar = ({ onOpenAiChat, onOpenCart }) => {
                 </Link>
                 <Link
                   to="/register"
-                  className="px-3.5 py-1.5 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-xs transition-all cursor-pointer"
+                  className="px-3.5 py-1.5 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
                 >
                   Sign Up
                 </Link>

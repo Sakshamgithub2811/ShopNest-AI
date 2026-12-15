@@ -291,7 +291,7 @@ export const CartDrawer = ({ isOpen, onClose }) => {
               <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 mb-2">
                 Payment Verified
               </span>
-              <h3 className="text-xl font-extrabold text-slate-900">Order Confirmed! 🎉</h3>
+              <h3 className="text-xl font-extrabold text-slate-900">Order Confirmed</h3>
               <p className="text-xs text-slate-500 mt-1 max-w-xs leading-relaxed">
                 Thank you for your purchase! Your order has been placed and cryptographically verified.
               </p>

@@ -41,7 +41,7 @@ export const ProductCard = ({ product, onAddToCart }) => {
             <img
               src={product.image_url}
               alt={product.name}
-              className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500 ease-out"
+              className="max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-300 ease-out"
               loading="lazy"
             />
             {product.category && (
@@ -54,9 +54,9 @@ export const ProductCard = ({ product, onAddToCart }) => {
                 type="button"
                 onClick={handleToggleSave}
                 title={saved ? 'Remove from Saved Devices' : 'Save to Wishlist'}
-                className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-xs border shadow-2xs transition-all cursor-pointer ${
+                className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-xs border shadow-2xs transition-colors cursor-pointer ${
                   saved
-                    ? 'bg-rose-50 border-rose-200 text-rose-500 scale-105'
+                    ? 'bg-rose-50 border-rose-200 text-rose-500'
                     : 'bg-white/90 border-slate-200/60 text-slate-500 hover:text-rose-500 hover:bg-white'
                 }`}
               >
@@ -101,7 +101,7 @@ export const ProductCard = ({ product, onAddToCart }) => {
         {isAdmin ? (
           <Link
             to={`/product/${product._id}`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition-colors cursor-pointer"
           >
             <span>View</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -109,7 +109,7 @@ export const ProductCard = ({ product, onAddToCart }) => {
         ) : (
           <button
             onClick={handleAdd}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-all shadow-xs hover:shadow active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors cursor-pointer"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             <span>Add</span>

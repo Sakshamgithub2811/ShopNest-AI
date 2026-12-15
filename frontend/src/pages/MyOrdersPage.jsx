@@ -227,10 +227,10 @@ export const MyOrdersPage = ({ onOpenCart }) => {
                       <button
                         type="button"
                         onClick={() => downloadGstInvoice(order, user)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer shadow-2xs"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer"
                         title="Download or Print GST Tax Invoice"
                       >
-                        <FileText className="w-3 h-3 text-indigo-300" />
+                        <FileText className="w-3.5 h-3.5 text-slate-300" />
                         <span>GST Invoice</span>
                       </button>
                     </div>

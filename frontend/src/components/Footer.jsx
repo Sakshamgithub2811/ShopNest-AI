@@ -27,7 +27,7 @@ export const Footer = ({ onOpenAiChat }) => {
           {/* Column 1: Brand Identity & Description (4 cols) */}
           <div className="lg:col-span-4 space-y-4">
             <Link to="/" className="inline-flex items-center gap-2.5 group">
-              <div className="w-8 h-8 rounded-xl bg-white text-slate-950 flex items-center justify-center font-extrabold text-sm shadow-xs group-hover:scale-105 transition-transform">
+              <div className="w-8 h-8 rounded-lg bg-white text-slate-950 flex items-center justify-center font-extrabold text-sm">
                 S
               </div>
               <div className="flex flex-col">
@@ -46,8 +46,8 @@ export const Footer = ({ onOpenAiChat }) => {
               intelligence and cryptographically verified Razorpay payments.
             </p>
 
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-[11px] font-medium text-emerald-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-medium text-emerald-400">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
               <span>HTTPS Secured • Deployed on Oracle Cloud</span>
             </div>
           </div>

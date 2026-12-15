@@ -176,14 +176,14 @@ export const HeroBanner = ({ onSelectCategory }) => {
               <button
                 type="button"
                 onClick={handleSlideCTA}
-                className={`group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer shadow-xs ${
+                className={`group inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-xs sm:text-sm transition-colors cursor-pointer shadow-xs ${
                   isDark
                     ? '!bg-white !text-slate-950 hover:!bg-slate-100'
                     : 'bg-slate-900 hover:bg-slate-800 text-white'
                 }`}
               >
                 <span>{currentSlide.cta}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </button>
 
               <span
@@ -209,7 +209,7 @@ export const HeroBanner = ({ onSelectCategory }) => {
                   <img
                     src={item.image_url}
                     alt={item.name}
-                    className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+                    className="max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-300"
                   />
                 </div>
                 <p className="text-xs font-bold text-slate-900 line-clamp-1 group-hover:text-indigo-600 transition-colors">
@@ -233,9 +233,9 @@ export const HeroBanner = ({ onSelectCategory }) => {
           type="button"
           onClick={prevSlide}
           aria-label="Previous Slide"
-          className={`hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-9 h-12 rounded-xl items-center justify-center transition-all cursor-pointer z-20 border ${
+          className={`hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-9 h-12 rounded-lg items-center justify-center transition-colors cursor-pointer z-20 border ${
             isDark
-              ? 'bg-black/40 hover:bg-black/65 text-white border-white/20'
+              ? 'bg-black/45 hover:bg-black/70 text-white border-white/20'
               : 'bg-white/90 hover:bg-white text-slate-800 border-slate-300/80 shadow-xs'
           }`}
         >
@@ -245,9 +245,9 @@ export const HeroBanner = ({ onSelectCategory }) => {
           type="button"
           onClick={nextSlide}
           aria-label="Next Slide"
-          className={`hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-9 h-12 rounded-xl items-center justify-center transition-all cursor-pointer z-20 border ${
+          className={`hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-9 h-12 rounded-lg items-center justify-center transition-colors cursor-pointer z-20 border ${
             isDark
-              ? 'bg-black/40 hover:bg-black/65 text-white border-white/20'
+              ? 'bg-black/45 hover:bg-black/70 text-white border-white/20'
               : 'bg-white/90 hover:bg-white text-slate-800 border-slate-300/80 shadow-xs'
           }`}
         >
