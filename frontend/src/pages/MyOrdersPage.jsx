@@ -17,6 +17,7 @@ import {
   X,
   Loader2,
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { useAuth } from '../hooks/useAuth';
 import API from '../services/api';
 import OrderTimeline from '../components/OrderTimeline';
@@ -103,6 +104,7 @@ export const MyOrdersPage = () => {
             : [...prev, String(reviewTarget.productId)]
         );
         setReviewTarget(null);
+        toast.success('Review submitted');
       }
     } catch (err) {
       const msg = err.response?.data?.message || 'Failed to submit review.';

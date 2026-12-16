@@ -11,8 +11,6 @@ import {
   ChevronDown,
   LogOut,
   LayoutDashboard,
-  Sun,
-  Moon,
   Search,
   BrainCircuit,
   X,
@@ -196,7 +194,7 @@ export const Navbar = ({
 
         {/* Right Section: Theme Toggle + Guest/Logged-in Account Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          {/* Dark / Light Mode Toggle */}
+          {/* Dark / Light Mode Toggle (shadcn ModeSwitcher icon) */}
           <button
             type="button"
             onClick={toggleTheme}
@@ -204,11 +202,24 @@ export const Navbar = ({
             aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             className="w-9 h-9 rounded-lg flex items-center justify-center border border-slate-200/80 bg-slate-50/90 hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer"
           >
-            {isDark ? (
-              <Sun className="w-4 h-4 text-amber-400" />
-            ) : (
-              <Moon className="w-4 h-4 text-slate-600" />
-            )}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-4 h-4"
+              aria-hidden="true"
+            >
+              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+              <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+              <path d="M12 3l0 18" />
+              <path d="M12 9l4.65 -4.65" />
+              <path d="M12 14.3l7.37 -7.37" />
+              <path d="M12 19.6l8.85 -8.85" />
+            </svg>
           </button>
 
           {user ? (

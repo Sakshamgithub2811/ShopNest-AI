@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { ShoppingBag, ArrowRight, Heart } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { addToCart } from '../redux/cartSlice';
 import { useAuth } from '../hooks/useAuth';
 import RatingBadge from './RatingBadge';
@@ -19,10 +20,14 @@ export const ProductCard = ({ product, onAddToCart }) => {
     e.preventDefault();
     e.stopPropagation();
     if (!user) {
+      toast('Sign in to save items');
       navigate('/login');
       return;
     }
-    await toggleWishlist(product._id);
+    const res = await toggleWishlist(product._id);
+    if (res?.success) {
+      toast.success(res.isSaved ? 'Saved to wishlist' : 'Removed from wishlist');
+    }
   };
 
   const handleAdd = (e) => {

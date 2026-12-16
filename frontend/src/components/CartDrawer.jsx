@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import {
   X,
   Trash2,
@@ -106,7 +107,7 @@ export const CartDrawer = ({ isOpen, onClose }) => {
       // Razorpay SDK dynamically load karo
       const isLoaded = await loadRazorpayScript();
       if (!isLoaded) {
-        alert('Razorpay SDK failed to load. Please check your internet connection.');
+        toast.error('Payment gateway failed to load');
         setCheckingOut(false);
         return;
       }
@@ -117,7 +118,7 @@ export const CartDrawer = ({ isOpen, onClose }) => {
       });
 
       if (!orderRes.data.success) {
-        alert('Failed to initiate payment order.');
+        toast.error('Could not start payment');
         setCheckingOut(false);
         return;
       }
@@ -198,12 +199,12 @@ export const CartDrawer = ({ isOpen, onClose }) => {
                 amount: totalPrice,
               });
               setStep('cart');
+              toast.success('Order placed');
             }
           } catch (err) {
             console.error('Order creation error:', err);
-            alert(
-              err.response?.data?.message ||
-                'Payment verified, but failed to record order. Please contact support.'
+            toast.error(
+              err.response?.data?.message || 'Order save failed. Contact support.'
             );
           }
         },
@@ -213,7 +214,7 @@ export const CartDrawer = ({ isOpen, onClose }) => {
       razorpayInstance.open();
     } catch (err) {
       console.error('Payment checkout error:', err);
-      alert(err.response?.data?.message || 'Payment initiation failed. Please try again.');
+      toast.error(err.response?.data?.message || 'Payment failed');
     } finally {
       setCheckingOut(false);
     }

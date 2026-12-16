@@ -15,6 +15,7 @@ import {
   Loader2,
   CreditCard,
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import API from '../services/api';
 
 export const AdminOrdersTable = ({ orders = [], loading, onRefresh }) => {
@@ -27,10 +28,11 @@ export const AdminOrdersTable = ({ orders = [], loading, onRefresh }) => {
     try {
       setUpdatingId(orderId);
       await API.put(`/orders/${orderId}/status`, { status: newStatus });
+      toast.success(`Marked as ${newStatus}`);
       onRefresh();
     } catch (err) {
       console.error('Failed to update order status:', err);
-      alert(err.response?.data?.message || 'Failed to update order status.');
+      toast.error(err.response?.data?.message || 'Status update failed');
     } finally {
       setUpdatingId(null);
     }

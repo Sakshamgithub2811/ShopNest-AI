@@ -12,6 +12,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import API from '../services/api';
 import AddProductModal from './AddProductModal';
 import { getProductSubcategory } from '../utils/categories';
@@ -39,10 +40,11 @@ export const AdminProductsTable = ({ products = [], loading, onRefresh }) => {
     try {
       setDeletingId(id);
       await API.delete(`/products/${id}`);
+      toast.success('Product removed');
       onRefresh();
     } catch (err) {
       console.error('Failed to delete product:', err);
-      alert(err.response?.data?.message || 'Failed to delete product.');
+      toast.error(err.response?.data?.message || 'Delete failed');
     } finally {
       setDeletingId(null);
     }

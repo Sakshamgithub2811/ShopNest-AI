@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
+import toast from 'react-hot-toast';
 import {
   ShoppingBag,
   Zap,
@@ -38,7 +39,6 @@ export const ProductDetailPage = ({ onOpenCart }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [quantity, setQuantity] = useState(1);
-  const [addedToast, setAddedToast] = useState(false);
   const [aiSummary, setAiSummary] = useState(null);
   const [summarizing, setSummarizing] = useState(false);
   const [suggestedProducts, setSuggestedProducts] = useState([]);
@@ -52,6 +52,7 @@ export const ProductDetailPage = ({ onOpenCart }) => {
       }
     } catch (err) {
       console.error('Failed to summarize reviews', err);
+      toast.error(err.response?.data?.message || 'Could not summarize reviews.');
     } finally {
       setSummarizing(false);
     }
@@ -136,8 +137,6 @@ export const ProductDetailPage = ({ onOpenCart }) => {
       })
     );
 
-    setAddedToast(true);
-    setTimeout(() => setAddedToast(false), 3000);
     if (onOpenCart) onOpenCart();
   };
 
@@ -196,16 +195,6 @@ export const ProductDetailPage = ({ onOpenCart }) => {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 selection:bg-slate-900 selection:text-white pb-16">
-      {/* Toast Notification */}
-      {addedToast && (
-        <div className="fixed bottom-16 sm:bottom-20 right-4 sm:right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl border border-slate-800 animate-in fade-in slide-in-from-bottom-5 max-w-[calc(100vw-2rem)]">
-          <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center shrink-0">
-            <Check className="w-3 h-3 text-white" />
-          </div>
-          <span>Added {quantity} unit(s) of "{product.name}" to cart!</span>
-        </div>
-      )}
-
       {/* Breadcrumb Navigation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
         <nav className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-medium text-slate-500">

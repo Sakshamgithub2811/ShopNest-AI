@@ -19,6 +19,7 @@ import AdminRoute from './components/AdminRoute';
 import AiChatDrawer from './components/AiChatDrawer';
 import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
+import { Toaster } from './components/ui/toaster';
 
 function App() {
   const [isAiOpen, setIsAiOpen] = useState(false);
@@ -95,6 +96,9 @@ function App() {
 
               {/* Global Slide-Over Redux Cart Drawer */}
               <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+
+              {/* Theme-Synced Sonner Alerts / Toasts */}
+              <Toaster />
             </div>
           </Router>
           </AuthProvider>
